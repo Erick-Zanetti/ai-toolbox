@@ -11,8 +11,8 @@ Select text anywhere, press a shortcut, get it fixed, rewritten or translated.</
   <img src="docs/screenshots/result.png" width="720" alt="Result window: original with removed words in red, result with added words in green">
 </p>
 
-- **Commands.** Fix spelling, improve writing, change tone: each one is a small
-  TOML file with a prompt. `output = "replace"` swaps the selection in place,
+- **Commands.** Fix spelling, improve writing, change tone, summarize: each
+  one is a small TOML file with a prompt. `output = "replace"` swaps the selection in place,
   no window; `output = "window"` shows the result first, streaming, with the
   changed words highlighted. Ctrl+Enter puts it back over the selection.
 - **Ask for changes.** A field under the result takes free instructions
@@ -210,7 +210,7 @@ Rewrite the text in a warmer, friendlier tone. Keep the meaning and language.
 Placeholders: `{selection}`, `{clipboard}`, `{context}` (the contents of
 `context.md`), `{language}` (the system language, e.g. for "explain in
 {language}"). `diff = false` turns off change highlighting for commands whose
-answer is not a new version of the text (like Explain). Without `{selection}` the text is appended to the prompt.
+answer is not a new version of the text (like Explain or Summarize). Without `{selection}` the text is appended to the prompt.
 
 ## Development
 

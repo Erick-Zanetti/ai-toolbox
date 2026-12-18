@@ -22,7 +22,7 @@ All notable changes to this project. Dates are YYYY-MM-DD.
 - "Ask for a change" field in the result window (Ctrl+L): free instructions
   like "more formal" or "as bullet points" rework the current result.
 - Personal dictionary (`glossary`): terms no command or translation changes.
-- Commands: Make it professional, Make it casual, Shorten, Explain.
+- Commands: Make it professional, Make it casual, Shorten, Explain, Summarize.
 - `{language}` placeholder and per-command `diff = false`.
 - Pasting on GNOME and KDE through the RemoteDesktop portal (asks once).
 - CI: lint and tests on GitHub Actions.

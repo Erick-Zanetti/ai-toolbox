@@ -1,0 +1,18 @@
+name = "Summarize"
+icon = "view-list-symbolic"
+output = "window"
+# The summary is not a new version of the text: no change highlighting.
+diff = false
+model = "sonnet"
+prompt = """
+Summarize the text in the same language it is written in. Start with one
+sentence that gives the main point, then up to five short bullets ("- ") with
+the key facts, decisions, numbers and action items, if there are any. Keep
+names and figures exactly as written; add nothing that is not in the text.
+For a short text, the one sentence is enough. Plain text, no markdown
+headings.
+
+<text>
+{selection}
+</text>
+"""

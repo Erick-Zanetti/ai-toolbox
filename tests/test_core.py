@@ -321,6 +321,14 @@ def test_explain_command_has_no_diff():
     assert config.load(EXAMPLES).commands["shorten"].diff is True
 
 
+def test_summarize_command_shows_summary_without_diff():
+    cmd = config.load(EXAMPLES).commands["summarize"]
+    assert cmd.name == "Summarize"
+    assert cmd.output == "window"
+    assert cmd.diff is False
+    assert "<text>\nlong text\n</text>" in prompts.render(cmd.prompt, "long text", "")
+
+
 def test_refine_wraps_text_after_instruction():
     assert prompts.refine("  more formal ", "hey") == "more formal\n\n<text>\nhey\n</text>"
 
