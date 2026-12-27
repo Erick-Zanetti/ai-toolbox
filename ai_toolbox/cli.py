@@ -57,9 +57,10 @@ def capture(cfg: config.Config) -> Invocation:
     target = desk.focused()
     text = desktop.selection()
     # Opt-in: Ctrl+C with nothing selected clears a terminal prompt or copies
-    # a whole line in some editors, so it is never sent to terminals.
+    # a whole line in some editors, so it is never sent to terminals. A launcher
+    # may close on it, so not to layers either.
     if (cfg.copy_fallback and not text.strip() and target is not None
-            and target.app_id not in cfg.terminal_classes):
+            and not target.is_layer and target.app_id not in cfg.terminal_classes):
         text = desk.copy_selection(target, cfg.terminal_classes)
     return Invocation(text=text, target=target, desk=desk)
 

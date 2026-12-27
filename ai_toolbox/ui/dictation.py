@@ -1,5 +1,6 @@
 """Small recording pill: pulsing dot, timer, then the transcription state.
-Enter (or the dictation shortcut again) stops, Esc cancels."""
+Enter (or the dictation shortcut again) stops, Esc cancels. Dictating into a layer
+surface, which keeps the keyboard, only the shortcut stops."""
 
 from __future__ import annotations
 
@@ -20,7 +21,7 @@ STATES = {
 
 class Pill:
     def __init__(self, app: Adw.Application, on_stop: Callable[[], None],
-                 on_cancel: Callable[[], None]):
+                 on_cancel: Callable[[], None], has_keyboard: bool = True):
         self.win = Adw.ApplicationWindow(application=app, title=TITLE, default_width=420,
                                          default_height=64, resizable=False)
         self.win.set_size_request(420, 64)  # libadwaita windows default to a 360x200 minimum
@@ -30,8 +31,9 @@ class Pill:
         self.clock = Gtk.Label(label="0:00", css_classes=["atb-pane-title"])
         self.spinner = Adw.Spinner(visible=False)
         row = Gtk.Box(spacing=12, margin_start=18, margin_end=14, margin_top=12, margin_bottom=12)
-        for widget in (self.dot, self.spinner, self.status, self.clock,
-                       hint_bar([("Enter", "stop"), ("Esc", "cancel")])):
+        hints = (hint_bar([("Enter", "stop"), ("Esc", "cancel")]) if has_keyboard else
+                 Gtk.Label(label=t("shortcut again to stop"), css_classes=["atb-keylabel"]))
+        for widget in (self.dot, self.spinner, self.status, self.clock, hints):
             row.append(widget)
         self.win.set_content(row)
         self.started = GLib.get_monotonic_time()

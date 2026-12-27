@@ -431,3 +431,70 @@ def test_selection_gives_up_when_the_owner_never_answers(monkeypatch, tmp_path):
     assert desktop.selection() == ""
     assert desktop.clipboard() == ""
     assert time.monotonic() - started < 2
+
+
+def hyprland(monkeypatch, keyboard_layer):
+    """A Hyprland desktop on a fake hyprctl; returns it and the commands it dispatched.
+    `keyboard_layer` gives the address of the layer that holds the keyboard, or ""."""
+    import subprocess
+
+    from ai_toolbox import desktop
+
+    dispatched = []
+
+    def run(argv, **_):
+        out = ""
+        if argv[1] == "repl":
+            out = keyboard_layer() + "\n"
+        elif argv[1] == "activewindow":
+            out = '{"address": "0xabc", "class": "foot"}'
+        elif argv[1] == "dispatch":
+            dispatched.append(argv[2])
+            out = "ok\n"
+        return subprocess.CompletedProcess(argv, 0, out, "")
+
+    monkeypatch.setattr(desktop, "_run", run)
+    monkeypatch.setattr(desktop.time, "sleep", lambda _: None)
+    return desktop.Hyprland(), dispatched
+
+
+def test_hyprland_pastes_into_the_layer_that_holds_the_keyboard(monkeypatch):
+    desk, dispatched = hyprland(monkeypatch, lambda: "0x1a")
+    target = desk.focused()
+    assert target.is_layer
+    assert desk.paste(target, ("foot",)) is True
+    assert dispatched == ['hl.dsp.send_shortcut({ mods = "CTRL", key = "V" })']
+
+
+@pytest.mark.parametrize("later", ["", "0x2b"], ids=["closed", "another layer"])
+def test_hyprland_does_not_paste_when_the_layer_lost_the_keyboard(monkeypatch, later):
+    held = ["0x1a"]
+    desk, dispatched = hyprland(monkeypatch, lambda: held[0])
+    target = desk.focused()
+    held[0] = later
+    assert desk.paste(target, ("foot",)) is False
+    assert dispatched == []
+
+
+def test_copy_fallback_never_sends_ctrl_c_to_a_layer(monkeypatch):
+    import dataclasses
+
+    from ai_toolbox import cli, desktop
+
+    desk, dispatched = hyprland(monkeypatch, lambda: "0x1a")
+    monkeypatch.setattr(desktop, "detect", lambda: desk)
+    monkeypatch.setattr(desktop, "selection", lambda: "")
+    monkeypatch.setattr(desktop, "clipboard", lambda: "old")
+    cfg = dataclasses.replace(config.load(EXAMPLES), copy_fallback=True)
+    assert cli.capture(cfg).text == "" and dispatched == []
+
+
+def test_hyprland_pastes_into_the_window_when_no_layer_has_the_keyboard(monkeypatch):
+    desk, dispatched = hyprland(monkeypatch, lambda: "")
+    target = desk.focused()
+    assert not target.is_layer
+    assert desk.paste(target, ("foot",)) is True
+    assert dispatched == [
+        'hl.dsp.focus({ window = "address:0xabc" })',
+        'hl.dsp.send_shortcut({ mods = "CTRL SHIFT", key = "V", window = "address:0xabc" })',
+    ]

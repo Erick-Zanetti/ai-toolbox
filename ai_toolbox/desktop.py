@@ -20,10 +20,12 @@ APP_NAME = "AI Toolbox"
 
 @dataclass(frozen=True)
 class Target:
-    """The window the text came from. `id` is None when the desktop has no IPC."""
+    """The window the text came from. `id` is None when the desktop has no IPC.
+    `is_layer`: not a window but a layer surface (a launcher, a chat in a bar)."""
 
     id: str | None
     app_id: str
+    is_layer: bool = False
 
 
 def _run(argv: list[str], **kw) -> subprocess.CompletedProcess:
@@ -102,10 +104,25 @@ class Desktop:
         return ""
 
 
+# A layer surface that takes the keyboard outright (1 = exclusive) keeps it from
+# every window, while `activewindow` still names the last window.
+_KEYBOARD_LAYER = (
+    "for _, layer in ipairs(hl.get_layers()) do "
+    "if layer.mapped and layer.keyboard_interactivity == 1 then return layer.address end end return ''")
+
+
 class Hyprland(Desktop):
     name = "hyprland"
 
+    def _keyboard_layer(self) -> str | None:
+        """Address of the layer that holds the keyboard. A Hyprland without `repl`
+        answers with an error message: no layer."""
+        address = _run(["hyprctl", "repl", _KEYBOARD_LAYER]).stdout.strip()
+        return address if address.startswith("0x") else None
+
     def focused(self) -> Target | None:
+        if layer := self._keyboard_layer():
+            return Target(layer, app_id="", is_layer=True)
         data = _json(["hyprctl", "activewindow", "-j"]) or {}
         return Target(data["address"], data.get("class", "")) if data.get("address") else None
 
@@ -113,9 +130,13 @@ class Hyprland(Desktop):
         return _run(["hyprctl", "dispatch", lua]).stdout.strip() == "ok"
 
     def focus(self, target: Target) -> None:
-        self._dispatch(f'hl.dsp.focus({{ window = "address:{target.id}" }})')
+        if not target.is_layer:
+            self._dispatch(f'hl.dsp.focus({{ window = "address:{target.id}" }})')
 
     def send_shortcut(self, target: Target, key: str, terminal: bool) -> bool:
+        if target.is_layer:  # keys cannot be sent to a layer, only to whatever has the keyboard
+            return self._keyboard_layer() == target.id and self._dispatch(
+                f'hl.dsp.send_shortcut({{ mods = "CTRL", key = "{key.upper()}" }})')
         mods = "CTRL SHIFT" if terminal else "CTRL"
         lua = (f'hl.dsp.send_shortcut({{ mods = "{mods}", key = "{key.upper()}", '
                f'window = "address:{target.id}" }})')

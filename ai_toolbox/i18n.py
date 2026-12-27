@@ -33,6 +33,7 @@ _PT = {
     "retry": "refazer",
     "stop": "parar",
     "cancel": "cancelar",
+    "shortcut again to stop": "atalho de novo para parar",
     "Listening…": "Ouvindo…",
     "Setting up dictation (one time, ~1 GB)…": "Preparando o ditado (só na primeira vez, ~1 GB)…",
     "Loading the speech model…": "Carregando o modelo de voz…",
