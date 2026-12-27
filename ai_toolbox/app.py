@@ -231,7 +231,8 @@ class ToolboxApp(Adw.Application):
         except dictation.DictationError as err:
             notify(cfg, "error", t("Dictation failed: {err}", err=err))
             return
-        pill = Pill(self, self._finish_dictation, self._cancel_dictation)
+        pill = Pill(self, self._finish_dictation, self._cancel_dictation,
+                    has_keyboard=not (inv.target and inv.target.is_layer))
         self.dictating = {"recorder": recorder, "pill": pill, "inv": inv, "cfg": cfg,
                           "then": then, "busy": False}
         self.hold()

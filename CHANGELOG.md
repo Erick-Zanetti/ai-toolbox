@@ -44,6 +44,9 @@ All notable changes to this project. Dates are YYYY-MM-DD.
   collector destroyed them. They now report it the moment they close.
 - An app that owns the selection but never sends it no longer freezes the
   daemon: reading the selection and the clipboard gives up after 2 s.
+- Hyprland: results go into a layer surface that holds the keyboard (a chat in
+  a bar, a launcher), not into the last window behind it; there the dictation
+  pill says that only the shortcut stops it.
 
 ## 0.1.0 — 2026-10-15
 
