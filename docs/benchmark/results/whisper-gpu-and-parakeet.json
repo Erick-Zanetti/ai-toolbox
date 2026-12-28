@@ -1,0 +1,1319 @@
+{
+ "conditions": {
+  "date": "2026-12-28T09:03:22-03:00",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12700K",
+  "threads": 20,
+  "gpu": "NVIDIA GeForce RTX 3070 Ti, driver 620.85.02, 8192 MiB in all, 3660 MiB free at the start",
+  "kernel": "6.18.68-2-lts",
+  "niceness": 19,
+  "load_average_at_start": 16.9
+ },
+ "clips": 50,
+ "audio_s": 503.00225,
+ "options": {
+  "engines": [
+   "whisper",
+   "parakeet"
+  ],
+  "device": "auto",
+  "model": "large-v3-turbo",
+  "cpu_model": "small",
+  "parakeet_dir": "",
+  "hotwords": false,
+  "cold": 3,
+  "repeat": 1,
+  "limit": null
+ },
+ "engines": [
+  {
+   "engine": "whisper",
+   "model": "large-v3-turbo",
+   "device": "cuda",
+   "quantization": "int8_float16",
+   "versions": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.8.3"
+   },
+   "hotwords": 0,
+   "hotwords_result": "",
+   "fallbacks": [],
+   "cold": {
+    "runs": 3,
+    "median_s": 4.957292461986071,
+    "load_median_s": 3.371227944997372
+   },
+   "warm": {
+    "runs": 50,
+    "median_s": 0.46365656849957304,
+    "p95_s": 0.6128248129971325,
+    "real_time_factor": 0.0474747503474601
+   },
+   "peak_ram_mib": 1814.16796875,
+   "peak_vram_mib": 1234.0,
+   "accuracy": {
+    "pt, human voice": {
+     "clips": 20,
+     "words": 548,
+     "word_error_rate": 0.043795620437956206,
+     "terms": 0,
+     "terms_as_written": 0,
+     "terms_any_case": 0
+    },
+    "en, human voice": {
+     "clips": 20,
+     "words": 440,
+     "word_error_rate": 0.06136363636363636,
+     "terms": 0,
+     "terms_as_written": 0,
+     "terms_any_case": 0
+    },
+    "mixed, synthetic voice": {
+     "clips": 10,
+     "words": 134,
+     "word_error_rate": 0.14925373134328357,
+     "terms": 20,
+     "terms_as_written": 11,
+     "terms_any_case": 11
+    }
+   },
+   "clips": [
+    {
+     "audio": "pt-01.wav",
+     "text": "Segundo informações, ele estava na casa dos 20 anos. Em uma declaração, Bieber disse que, \"embora eu não estivesse presente nem diretamente envolvido neste trágico incidente, meus pensamentos e orações estão com a família da vítima\".",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10008174856218516817.wav)",
+     "heard": "Segundo informações, ele estava na casa dos 20 anos. Em uma declaração, Bieber disse que, embora eu não estivesse presente nem diretamente envolvido neste trágico incidente, meus pensamentos e orações estão com a família da vítima.",
+     "detected_language": "pt",
+     "audio_s": 17.76,
+     "warm_s": 0.6544524519995321
+    },
+    {
+     "audio": "pt-02.wav",
+     "text": "Construída pelos egípcios no século 3 A.C., a Grande Pirâmide é uma das muitas grandes estruturas de pirâmide construídas para honrar faraós mortos.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10047022047800689031.wav)",
+     "heard": "Construída pelos egípcios no século III a.C., a Grande Pirâmide é uma das muitas grandes estruturas da pirâmide construídas para honrar faraós mortos.",
+     "detected_language": "pt",
+     "audio_s": 13.62,
+     "warm_s": 0.6414698500011582
+    },
+    {
+     "audio": "pt-03.wav",
+     "text": "Giancarlo Fisichella perdeu o controle do carro e acabou a corrida logo após a largada.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10083615766068544069.wav)",
+     "heard": "Jean-Carlo fez aquela, perdeu o controle do carro e acabou a corrida logo após a largada.",
+     "detected_language": "pt",
+     "audio_s": 8.4,
+     "warm_s": 0.5148928919952596
+    },
+    {
+     "audio": "pt-04.wav",
+     "text": "O romantismo tinha um grande elemento de determinismo cultural, extraído de escritores como Goethe, Fichte e Schlegel.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10103427908302527934.wav)",
+     "heard": "O romantismo tinha um grande elemento de determinismo cultural, extraído de escritores como Goethe, Fichte e Skellige.",
+     "detected_language": "pt",
+     "audio_s": 10.68,
+     "warm_s": 0.5086260179959936
+    },
+    {
+     "audio": "pt-05.wav",
+     "text": "O scaffolding não é um método de aprendizado, mas sim uma ajuda para alunos que estão passando por uma nova experiência de aprendizado, como usar um novo computador ou começar um novo projeto.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10116774789336634117.wav)",
+     "heard": "O scaffolding não é um método de aprendizado, mas sim uma ajuda para alunos que estão passando por uma nova experiência de aprendizado, como usar um computador ou começar um novo projeto.",
+     "detected_language": "pt",
+     "audio_s": 12.72,
+     "warm_s": 0.5408019769965904
+    },
+    {
+     "audio": "pt-06.wav",
+     "text": "A parte central da meditação tibetana é o Deity Yoga. Através da visualização de várias divindades, os canais de energia são limpos, os chacras são ativados e a consciência da iluminação é criada.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10123292114373653004.wav)",
+     "heard": "A parte central da meditação tibetana é o Deityoga. Através da visualização de várias divindades, os canais de energia são limpos, os chakras são ativados e a consciência da iluminação é criada.",
+     "detected_language": "pt",
+     "audio_s": 19.32,
+     "warm_s": 0.5716798130015377
+    },
+    {
+     "audio": "pt-07.wav",
+     "text": "Suas longas mandíbulas eram cravejadas com mais de 70 dentes afiados, junto com um conjunto extra no céu da boca, o que mostra que nada que cruzasse seu caminho poderia escapar.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10124265429093233069.wav)",
+     "heard": "Suas longas mandíbulas eram cravejadas com mais de 70 dentes afiados, junto com um conjunto extra no céu da boca, o que mostra que nada que cruzasse seu caminho poderia escapar.",
+     "detected_language": "pt",
+     "audio_s": 14.4,
+     "warm_s": 0.5136300049925921
+    },
+    {
+     "audio": "pt-08.wav",
+     "text": "O acidente ocorreu em grande altitude no terreno montanhoso, e acredita-se que tenha sido causado por fogo inimigo.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/101298017130488094.wav)",
+     "heard": "O acidente ocorreu em grande altitude no terreno montanhoso e acredita-se que tenha sido causado por fogo inimigo.",
+     "detected_language": "pt",
+     "audio_s": 8.82,
+     "warm_s": 0.48930470099730883
+    },
+    {
+     "audio": "pt-09.wav",
+     "text": "Ele também estava envolvido na gravação de cédulas para muitos países, e exemplos recentes de seu trabalho incluíram os retratos do primeiro-ministro nas novas notas de 5 e 100 dólares canadenses.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10134749222604455839.wav)",
+     "heard": "Ele também estava envolvido na gravação de cédulas para muitos países. E exemplos recentes do seu trabalho incluíram os retratos do primeiro-ministro nas novas notas de 5 e 100 dólares canadenses.",
+     "detected_language": "pt",
+     "audio_s": 17.4,
+     "warm_s": 0.550896555010695
+    },
+    {
+     "audio": "pt-10.wav",
+     "text": "Consequentemente, duas espécies de peixe entraram em extinção, e duas outras passaram a correr risco, como a espécie Gila cypha.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10181435093488396236.wav)",
+     "heard": "Consequentemente, duas espécies de peixe entraram em extinção e duas outras passaram a correr risco, como a espécie gilacifa.",
+     "detected_language": "pt",
+     "audio_s": 14.4,
+     "warm_s": 0.5062831179966452
+    },
+    {
+     "audio": "pt-11.wav",
+     "text": "Os dois compostos reagem um com o outro para formar cristais que podem bloquear a função renal, afirmaram os pesquisadores da universidade.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10182869931433112315.wav)",
+     "heard": "Os dois compostos reagem um com o outro para formar cristais, que podem bloquear a função renal, afirmaram os pesquisadores da universidade.",
+     "detected_language": "pt",
+     "audio_s": 11.4,
+     "warm_s": 0.5035575069923652
+    },
+    {
+     "audio": "pt-12.wav",
+     "text": "Alguns cruzeiros mostram Berlim, Alemanha, nos panfletos. Como você pode ver no mapa acima, Berlim não fica perto do mar, e uma visita à cidade não está incluída no preço do cruzeiro.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10250542229422804450.wav)",
+     "heard": "Alguns cruzeiros mostram Berlim, Alemanha nos panfletos. Como você pode ver no mapa acima, Berlim não fica perto do mar e uma visita à cidade não está incluída no preço do cruzeiro.",
+     "detected_language": "pt",
+     "audio_s": 15.12,
+     "warm_s": 0.5016577269998379
+    },
+    {
+     "audio": "pt-13.wav",
+     "text": "A cidade de Bisqueque era descrita como se estivesse afundando num estado de \"anarquia\", de acordo com um observador, já que mutirões de pessoas andavam pelas ruas e saqueavam as lojas de bens de consumo.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10330760965710671860.wav)",
+     "heard": "a cidade de bisquerque era descrita como se estivesse afundando num estado de herarquia de acordo com um observador já que mutirões de pessoas andavam pelas ruas e saqueavam as lojas de bens de consumo",
+     "detected_language": "pt",
+     "audio_s": 16.56,
+     "warm_s": 0.4991079409956001
+    },
+    {
+     "audio": "pt-14.wav",
+     "text": "Concordamos com a declaração do USOC de que os interesses de nossos atletas e clubes, e seus esportes, podem ser melhor servidos ao avançarmos com mudanças significativas dentro de nossa organização, ao invés da descertificação.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10336892012774138351.wav)",
+     "heard": "Concordamos com a declaração do USOC de que os interesses de nossos atletas e clubes e seus esportes podem ser melhor servidos ao avançarmos com mudanças significativas dentro de nossa organização, ao invés da desertificação.",
+     "detected_language": "pt",
+     "audio_s": 20.1,
+     "warm_s": 0.5351772209978662
+    },
+    {
+     "audio": "pt-15.wav",
+     "text": "O Congresso começou a financiar a iniciativa de obscenidade no ano fiscal de 2005 e especificou que o FBI deve dedicar 10 agentes à pornografia adulta.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10396608688977778715.wav)",
+     "heard": "O Congresso começou a financiar a iniciativa de obscenidade no ano fiscal de 2005 e especificou que o FBI deve dedicar 10 agentes à pornografia adulta.",
+     "detected_language": "pt",
+     "audio_s": 12.48,
+     "warm_s": 0.5032499489898328
+    },
+    {
+     "audio": "pt-16.wav",
+     "text": "As pessoas não imaginam que paciência e compreensão também são fundamentais para os viajantes que estão voltando para casa.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10447088554932977161.wav)",
+     "heard": "As pessoas não imaginam que paciência e compreensão também são fundamentais para os viajantes que estão voltando para casa.",
+     "detected_language": "pt",
+     "audio_s": 9.24,
+     "warm_s": 0.4893369839992374
+    },
+    {
+     "audio": "pt-17.wav",
+     "text": "Seu trabalho é de uma qualidade e detalhe tão reconhecidos que ele é um dos raros famosos entre os filatelistas. Alguns se especializam em colecionar somente seu trabalho.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10481332407254391001.wav)",
+     "heard": "Seu trabalho é de uma qualidade e detalhes tão reconhecidos que ele é um dos raros famosos entre os filatelistas. Alguns se especializam em colecionar somente seu trabalho.",
+     "detected_language": "pt",
+     "audio_s": 13.74,
+     "warm_s": 0.5534979110088898
+    },
+    {
+     "audio": "pt-18.wav",
+     "text": "Cinco minutos depois, um vento começa a soprar, cerca de um minuto depois, o vento está chegando a 70km/h... então vem a chuva, mas tão forte e tão grande que bate em sua pele como uma agulha e cai granizo do céu, pessoas em pânico e gritando e correndo umas sobre as outras.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10505166955967423279.wav)",
+     "heard": "Cinco minutos depois, um vento começa a soprar. Cerca de um minuto depois, o vento está chegando a 70 km por hora. Então vem a chuva, mas tão forte e tão grande que bate em sua pele com uma agulha e cai granizo do céu. Pessoas em pânico e gritando e correndo umas sobre as outras.",
+     "detected_language": "pt",
+     "audio_s": 20.4,
+     "warm_s": 0.6128248129971325
+    },
+    {
+     "audio": "pt-19.wav",
+     "text": "Nos arquipélagos e lagos, você não precisa necessariamente de um iate.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10556936069191551163.wav)",
+     "heard": "Nos arquipélagos e lagos você não precisa necessariamente de um iate.",
+     "detected_language": "pt",
+     "audio_s": 6.48,
+     "warm_s": 0.43568671100365464
+    },
+    {
+     "audio": "pt-20.wav",
+     "text": "Era governado pelos franceses \"Vichy\". Eram franceses que fizeram as pazes com os alemães em 1940 e trabalharam com os invasores em vez de combatê-los.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10559649525180085600.wav)",
+     "heard": "Era governado pelos franceses Vicky, eram franceses que fizeram as pazes com os alemães em 1940 e trabalharam com os invasores em vez de combatê-los.",
+     "detected_language": "pt",
+     "audio_s": 12.84,
+     "warm_s": 0.5136923609970836
+    },
+    {
+     "audio": "en-01.wav",
+     "text": "However, due to the slow communication channels, styles in the west could lag behind by 25 to 30 year.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/1003119935936341070.wav)",
+     "heard": "However, due to the slow communication channels, styles in the West could lag behind by 25 to 30 years.",
+     "detected_language": "en",
+     "audio_s": 10.56,
+     "warm_s": 0.49388556501071434
+    },
+    {
+     "audio": "en-02.wav",
+     "text": "All nouns, alongside the word Sie for you, always begin with a capital letter, even in the middle of a sentence.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10052240106321793346.wav)",
+     "heard": "All nouns alongside the words say for you always begin with a capital letter, even in the middle of a sentence.",
+     "detected_language": "en",
+     "audio_s": 8.76,
+     "warm_s": 0.4953101299906848
+    },
+    {
+     "audio": "en-03.wav",
+     "text": "To the north and within easy reach is the romantic and fascinating town of Sintra and which was made famous to foreigners after a glowing account of its splendours recorded by Lord Byron.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10167324587744183095.wav)",
+     "heard": "To the north and within easy reach is the romantic and fascinating town of Cintra and which was made famous to foreigners after a glowing account of its splendorous recorded by Lord Byron.",
+     "detected_language": "en",
+     "audio_s": 11.46,
+     "warm_s": 0.48956654900393914
+    },
+    {
+     "audio": "en-04.wav",
+     "text": "The cabbage juice changes color depending on how acidic or basic (alkaline) the chemical is.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10197164397713068203.wav)",
+     "heard": "The cabbage juice changes color depending on how acidic, basic, alkaline the chemical is.",
+     "detected_language": "en",
+     "audio_s": 5.76,
+     "warm_s": 0.4255534380063182
+    },
+    {
+     "audio": "en-05.wav",
+     "text": "Many people don't think about them as dinosaurs because they have feathers and can fly.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10233995782544396174.wav)",
+     "heard": "Many people don't think about them as dinosaurs because they have feathers and can fly.",
+     "detected_language": "en",
+     "audio_s": 4.32,
+     "warm_s": 0.47127075999742374
+    },
+    {
+     "audio": "en-06.wav",
+     "text": "The hospital has followed protocol for infection control, including separating the patient from others to prevent possible infection of others.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10235738076911595987.wav)",
+     "heard": "The hospital has followed protocol for infection control, including separating the patient from others to prevent possible infection of others.",
+     "detected_language": "en",
+     "audio_s": 11.42,
+     "warm_s": 0.4333350629894994
+    },
+    {
+     "audio": "en-07.wav",
+     "text": "The Northern Marianas emergency management office said that there were no damages reported in the nation.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10323357556845456822.wav)",
+     "heard": "The Northern Mariana's Emergency Management Office said that there were no damages reported in the nation.",
+     "detected_language": "en",
+     "audio_s": 10.8,
+     "warm_s": 0.4158853169938084
+    },
+    {
+     "audio": "en-08.wav",
+     "text": "Twentieth century research has shown that there are two pools of genetic variation: hidden and expressed.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10335587906469246566.wav)",
+     "heard": "20th century research has shown that there are two pools of genetic variation hidden and expressed.",
+     "detected_language": "en",
+     "audio_s": 6.96,
+     "warm_s": 0.41148214699933305
+    },
+    {
+     "audio": "en-09.wav",
+     "text": "The aspect ratio of this format (dividing by twelve to obtain the simplest whole-number ratio) is therefore said to be 3:2.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10344335557154974057.wav)",
+     "heard": "The aspect ratio of this format, dividing by 12 to obtain the simplest whole number ratio, is therefore said to be 3 to 2.",
+     "detected_language": "en",
+     "audio_s": 11.04,
+     "warm_s": 0.44870011501188856
+    },
+    {
+     "audio": "en-10.wav",
+     "text": "As light pollution in their heyday was not the kind of problem it is today, they are usually located in cities or at campuses, easier to reach than those built in modern times.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/1036771894648013441.wav)",
+     "heard": "As light pollution in their heyday was not the kind of problem it is today, they are usually located in cities or at campuses easier to reach than those built in modern times.",
+     "detected_language": "en",
+     "audio_s": 9.9,
+     "warm_s": 0.4629934550030157
+    },
+    {
+     "audio": "en-11.wav",
+     "text": "Through the night between 150 and 200 copies were made, now known as \"Dunlap broadsides\".",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/1038214857203833067.wav)",
+     "heard": "For the night, between 150 and 200 copies were made, now known as Dunlap broadsides.",
+     "detected_language": "en",
+     "audio_s": 4.8,
+     "warm_s": 0.4171907999989344
+    },
+    {
+     "audio": "en-12.wav",
+     "text": "For example, each year students from Bennet School in North Carolina design a website about their trip to the State Capital, each year the website gets remodeled, but old versions are kept online to serve as a scrapbook.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10383288285905292158.wav)",
+     "heard": "For example, each year students from Bennett School in North Carolina design a website about their trip to the state capitol. Each year the website gets remodeled, but old versions are kept online to serve as a scrapbook.",
+     "detected_language": "en",
+     "audio_s": 11.28,
+     "warm_s": 0.49662431099568494
+    },
+    {
+     "audio": "en-13.wav",
+     "text": "Lion prides act much like packs of wolves or dogs, animals surprisingly similar to lions (but not other big cats) in behavior, and also very deadly to their prey.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10405958125670257178.wav)",
+     "heard": "Lion pride acts much like packs of wolves or dogs, animals surprisingly similar to lions but not other big cats in behavior and also very deadly to their prey.",
+     "detected_language": "en",
+     "audio_s": 10.92,
+     "warm_s": 0.45050763900508173
+    },
+    {
+     "audio": "en-14.wav",
+     "text": "The city is also the base to climb the Nyiragongo volcano along with some of the cheapest Mountain Gorilla tracking in Africa.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10411016628242228511.wav)",
+     "heard": "The city is also the base to climb the Nairaigango volcano along with some of the cheapest mountain guerrilla trafficking in Africa.",
+     "detected_language": "en",
+     "audio_s": 11.28,
+     "warm_s": 0.45731329498812556
+    },
+    {
+     "audio": "en-15.wav",
+     "text": "The Internet combines elements of both mass and interpersonal communication.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/1042003289011443756.wav)",
+     "heard": "The internet combines elements of both mass and interpersonal communication.",
+     "detected_language": "en",
+     "audio_s": 5.72,
+     "warm_s": 0.40374648598663043
+    },
+    {
+     "audio": "en-16.wav",
+     "text": "These theories look at what it is about certain people that make them want the things that they do and what things in their environment will make them do or not do certain things.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/1043394666292127188.wav)",
+     "heard": "These videos look at what it is about certain people that make them want the things that they do and what things in their environment will make them do or not do certain things.",
+     "detected_language": "en",
+     "audio_s": 15.56,
+     "warm_s": 0.46399273100541905
+    },
+    {
+     "audio": "en-17.wav",
+     "text": "For example, the most common still image photography format in the world is 35mm, which was the dominant film size at the close of the analog film era.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/1045619486290403122.wav)",
+     "heard": "For example, the most common still image photography format in the world is 35 mm, which was the dominant film size at the close of the analog film era.",
+     "detected_language": "en",
+     "audio_s": 13.92,
+     "warm_s": 0.46332040599372704
+    },
+    {
+     "audio": "en-18.wav",
+     "text": "The term safari in popular use refers to overland travel to view the stunning African wildlife, particularly on savanna.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/1046653381869710616.wav)",
+     "heard": "The term safari in popular luce refers to overland travel to view the stunning African wildlife, particularly on savannah.",
+     "detected_language": "en",
+     "audio_s": 8.64,
+     "warm_s": 0.4289240630023414
+    },
+    {
+     "audio": "en-19.wav",
+     "text": "But there are a lot of things about birds that still look like a dinosaur.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10471564175308895403.wav)",
+     "heard": "But there are a lot of things about Earth that still look like a dinosaur.",
+     "detected_language": "en",
+     "audio_s": 5.36,
+     "warm_s": 0.4263862509978935
+    },
+    {
+     "audio": "en-20.wav",
+     "text": "Women: It is recommended that any women travellers say that they are married, regardless of actual marital status.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10481451226514948764.wav)",
+     "heard": "It is recommended that any women travelers say that they are married regardless of actual marital status.",
+     "detected_language": "en",
+     "audio_s": 10.14,
+     "warm_s": 0.42864715999166947
+    },
+    {
+     "audio": "synthetic-mix-01.wav",
+     "language": "mixed",
+     "voice": "synthetic",
+     "terms": [
+      "deploy",
+      "Kubernetes"
+     ],
+     "text": "Fiz o deploy no Kubernetes, mas o pod ainda está reiniciando.",
+     "source": "Piper, pt_BR faber medium (CC0)",
+     "heard": "Fiz o deploy no Kubernetes, mas o pod ainda está reiniciando.",
+     "detected_language": "pt",
+     "audio_s": 3.50625,
+     "warm_s": 0.41147896100301296
+    },
+    {
+     "audio": "synthetic-mix-02.wav",
+     "language": "mixed",
+     "voice": "synthetic",
+     "terms": [
+      "pull request",
+      "merge"
+     ],
+     "text": "Abre um pull request com essa correção e espera a revisão antes do merge.",
+     "source": "Piper, pt_BR faber medium (CC0)",
+     "heard": "Abre um pull request com essa correção e espera a revisão antes do merge.",
+     "detected_language": "pt",
+     "audio_s": 3.9474375,
+     "warm_s": 0.4087137369933771
+    },
+    {
+     "audio": "synthetic-mix-03.wav",
+     "language": "mixed",
+     "voice": "synthetic",
+     "terms": [
+      "Solr",
+      "cache"
+     ],
+     "text": "A consulta no Solr está lenta porque o cache foi limpo ontem à noite.",
+     "source": "Piper, pt_BR faber medium (CC0)",
+     "heard": "A consulta no Soura está lenta, porque o caixa foi limpo ontem à noite.",
+     "detected_language": "pt",
+     "audio_s": 3.7616875,
+     "warm_s": 0.4326213020103751
+    },
+    {
+     "audio": "synthetic-mix-04.wav",
+     "language": "mixed",
+     "voice": "synthetic",
+     "terms": [
+      "Codex",
+      "review"
+     ],
+     "text": "Pede para o Codex fazer o review do diff e me mostra só os problemas reais.",
+     "source": "Piper, pt_BR faber medium (CC0)",
+     "heard": "Pede para o Codex fazer o review do Diff e me mostra só os problemas reais.",
+     "detected_language": "pt",
+     "audio_s": 4.3073125,
+     "warm_s": 0.4148694330069702
+    },
+    {
+     "audio": "synthetic-mix-05.wav",
+     "language": "mixed",
+     "voice": "synthetic",
+     "terms": [
+      "Hyprland",
+      "DankMaterialShell"
+     ],
+     "text": "No Hyprland, a barra do DankMaterialShell some quando eu troco de monitor.",
+     "source": "Piper, pt_BR faber medium (CC0)",
+     "heard": "No Hyperland, a barra do Danco Material Shell some quando eu troco de monitor.",
+     "detected_language": "pt",
+     "audio_s": 4.0403125,
+     "warm_s": 0.4202893519977806
+    },
+    {
+     "audio": "synthetic-mix-06.wav",
+     "language": "mixed",
+     "voice": "synthetic",
+     "terms": [
+      "hook",
+      "React"
+     ],
+     "text": "Esse hook do React roda duas vezes, coloca a dependência que falta.",
+     "source": "Piper, pt_BR faber medium (CC0)",
+     "heard": "E se o React roda duas vezes, coloca a dependência que falta.",
+     "detected_language": "pt",
+     "audio_s": 3.784875,
+     "warm_s": 0.45676821398956235
+    },
+    {
+     "audio": "synthetic-mix-07.wav",
+     "language": "mixed",
+     "voice": "synthetic",
+     "terms": [
+      "Claude Code",
+      "commit"
+     ],
+     "text": "Abri o Claude Code no terminal e pedi um commit com a mensagem em inglês.",
+     "source": "Piper, pt_BR faber medium (CC0)",
+     "heard": "Ari o upload e code no terminal e pediu um commit com a mensagem em inglês.",
+     "detected_language": "pt",
+     "audio_s": 4.0286875,
+     "warm_s": 0.4193907470034901
+    },
+    {
+     "audio": "synthetic-mix-08.wav",
+     "language": "mixed",
+     "voice": "synthetic",
+     "terms": [
+      "Docker",
+      "Redis"
+     ],
+     "text": "O Docker subiu, mas o Redis não responde na porta padrão.",
+     "source": "Piper, pt_BR faber medium (CC0)",
+     "heard": "O Docker subiu, mas o Redis não responde na porta padrão.",
+     "detected_language": "pt",
+     "audio_s": 3.3553125,
+     "warm_s": 0.4326665190019412
+    },
+    {
+     "audio": "synthetic-mix-09.wav",
+     "language": "mixed",
+     "voice": "synthetic",
+     "terms": [
+      "endpoint",
+      "timeout"
+     ],
+     "text": "Esse endpoint dá timeout quando a tabela tem mais de um milhão de linhas.",
+     "source": "Piper, pt_BR faber medium (CC0)",
+     "heard": "Esse é o impoente da Atmult quando a tabela tem mais de um milhão de linhas.",
+     "detected_language": "pt",
+     "audio_s": 3.7500625,
+     "warm_s": 0.4357416109996848
+    },
+    {
+     "audio": "synthetic-mix-10.wav",
+     "language": "mixed",
+     "voice": "synthetic",
+     "terms": [
+      "feature flag",
+      "rollback"
+     ],
+     "text": "Desliga a feature flag primeiro, e se o erro continuar a gente faz o rollback.",
+     "source": "Piper, pt_BR faber medium (CC0)",
+     "heard": "Desliga a fiatura e flag primeiro, e se o erro continuar, a gente faz o rollback.",
+     "detected_language": "pt",
+     "audio_s": 4.0403125,
+     "warm_s": 0.42290418001357466
+    }
+   ]
+  },
+  {
+   "engine": "parakeet",
+   "model": "parakeet-tdt-0.6b-v3-int8",
+   "device": "cpu",
+   "quantization": "int8",
+   "versions": {
+    "sherpa-onnx": "2.0.4"
+   },
+   "hotwords": 0,
+   "hotwords_result": "",
+   "fallbacks": [],
+   "cold": {
+    "runs": 3,
+    "median_s": 2.831359995994717,
+    "load_median_s": 1.8918393780040788
+   },
+   "warm": {
+    "runs": 50,
+    "median_s": 0.45498532700003125,
+    "p95_s": 0.8823244870000053,
+    "real_time_factor": 0.04544355422077705
+   },
+   "peak_ram_mib": 1492.8984375,
+   "peak_vram_mib": null,
+   "accuracy": {
+    "pt, human voice": {
+     "clips": 20,
+     "words": 548,
+     "word_error_rate": 0.05474452554744526,
+     "terms": 0,
+     "terms_as_written": 0,
+     "terms_any_case": 0
+    },
+    "en, human voice": {
+     "clips": 20,
+     "words": 440,
+     "word_error_rate": 0.04318181818181818,
+     "terms": 0,
+     "terms_as_written": 0,
+     "terms_any_case": 0
+    },
+    "mixed, synthetic voice": {
+     "clips": 10,
+     "words": 134,
+     "word_error_rate": 0.15671641791044777,
+     "terms": 20,
+     "terms_as_written": 11,
+     "terms_any_case": 11
+    }
+   },
+   "clips": [
+    {
+     "audio": "pt-01.wav",
+     "text": "Segundo informações, ele estava na casa dos 20 anos. Em uma declaração, Bieber disse que, \"embora eu não estivesse presente nem diretamente envolvido neste trágico incidente, meus pensamentos e orações estão com a família da vítima\".",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10008174856218516817.wav)",
+     "heard": "Segundo informações, ele estava na casa dos 20 anos. Em uma declaração, Biber disse que, embora eu não estivesse presente nem diretamente envolvido neste trágico incidente, meus pensamentos e orações estão com a família da vítima.",
+     "detected_language": "",
+     "audio_s": 17.76,
+     "warm_s": 0.7768846929975552
+    },
+    {
+     "audio": "pt-02.wav",
+     "text": "Construída pelos egípcios no século 3 A.C., a Grande Pirâmide é uma das muitas grandes estruturas de pirâmide construídas para honrar faraós mortos.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10047022047800689031.wav)",
+     "heard": "Construída pelos egípcios no século II a.C., a Grande Pirâmide é uma das muitas grandes estruturas da pirâmide construídas para honrar faraós mortos.",
+     "detected_language": "",
+     "audio_s": 13.62,
+     "warm_s": 0.5850952229957329
+    },
+    {
+     "audio": "pt-03.wav",
+     "text": "Giancarlo Fisichella perdeu o controle do carro e acabou a corrida logo após a largada.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10083615766068544069.wav)",
+     "heard": "Jean-Carlo Vizakella perdeu o controle do carro e acabou a corrida logo após a largada.",
+     "detected_language": "",
+     "audio_s": 8.4,
+     "warm_s": 0.41594085399992764
+    },
+    {
+     "audio": "pt-04.wav",
+     "text": "O romantismo tinha um grande elemento de determinismo cultural, extraído de escritores como Goethe, Fichte e Schlegel.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10103427908302527934.wav)",
+     "heard": "O romantismo tinha um grande elemento de determinismo cultural, extraído de escritores como Gold, Fricht e Snew.",
+     "detected_language": "",
+     "audio_s": 10.68,
+     "warm_s": 0.5104175610031234
+    },
+    {
+     "audio": "pt-05.wav",
+     "text": "O scaffolding não é um método de aprendizado, mas sim uma ajuda para alunos que estão passando por uma nova experiência de aprendizado, como usar um novo computador ou começar um novo projeto.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10116774789336634117.wav)",
+     "heard": "O scaffolding não é um método de aprendizado, mas sim uma ajuda para alunos que estão passando por uma nova experiência de aprendizado, como usar um computador ou começar um novo projeto.",
+     "detected_language": "",
+     "audio_s": 12.72,
+     "warm_s": 0.8910689979966264
+    },
+    {
+     "audio": "pt-06.wav",
+     "text": "A parte central da meditação tibetana é o Deity Yoga. Através da visualização de várias divindades, os canais de energia são limpos, os chacras são ativados e a consciência da iluminação é criada.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10123292114373653004.wav)",
+     "heard": "A parte central da meditação tibitana é o Deity Yoga. Através da visualização de várias divindades, os canais de energia são limpos, os chakras são ativados e a consciência da iluminação é criada.",
+     "detected_language": "",
+     "audio_s": 19.32,
+     "warm_s": 0.9811302310117753
+    },
+    {
+     "audio": "pt-07.wav",
+     "text": "Suas longas mandíbulas eram cravejadas com mais de 70 dentes afiados, junto com um conjunto extra no céu da boca, o que mostra que nada que cruzasse seu caminho poderia escapar.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10124265429093233069.wav)",
+     "heard": "Suas longas mandíbulas eram cravejadas com mais de 70 dentes afiados, junto com um conjunto extra no céu da boca, o que mostra que nada que cruzasse seu caminho poderia escapar.",
+     "detected_language": "",
+     "audio_s": 14.4,
+     "warm_s": 0.5808427349984413
+    },
+    {
+     "audio": "pt-08.wav",
+     "text": "O acidente ocorreu em grande altitude no terreno montanhoso, e acredita-se que tenha sido causado por fogo inimigo.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/101298017130488094.wav)",
+     "heard": "O acidente ocorreu em grande altitude no terreno montanhoso, e acredita-se que tenha sido causado por fogo inimigo.",
+     "detected_language": "",
+     "audio_s": 8.82,
+     "warm_s": 0.4482968480006093
+    },
+    {
+     "audio": "pt-09.wav",
+     "text": "Ele também estava envolvido na gravação de cédulas para muitos países, e exemplos recentes de seu trabalho incluíram os retratos do primeiro-ministro nas novas notas de 5 e 100 dólares canadenses.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10134749222604455839.wav)",
+     "heard": "Ele também estava envolvido na gravação de cédulas para muitos países, e exemplos recentes do seu trabalho incluíram os retratos do primeiro-ministro nas novas notas de 5 e 100 dólares canadenses.",
+     "detected_language": "",
+     "audio_s": 17.4,
+     "warm_s": 0.7902470510016428
+    },
+    {
+     "audio": "pt-10.wav",
+     "text": "Consequentemente, duas espécies de peixe entraram em extinção, e duas outras passaram a correr risco, como a espécie Gila cypha.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10181435093488396236.wav)",
+     "heard": "Consequentemente, duas espécies de peixe entraram em extinção, e duas outras passaram a correr risco como espécie gilacifa.",
+     "detected_language": "",
+     "audio_s": 14.4,
+     "warm_s": 0.6000845879898407
+    },
+    {
+     "audio": "pt-11.wav",
+     "text": "Os dois compostos reagem um com o outro para formar cristais que podem bloquear a função renal, afirmaram os pesquisadores da universidade.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10182869931433112315.wav)",
+     "heard": "Os dois compostos reagem um com o outro para formar cristais que podem bloquear a função renal, afirmaram os pesquisadores da universidade.",
+     "detected_language": "",
+     "audio_s": 11.4,
+     "warm_s": 0.5348692309926264
+    },
+    {
+     "audio": "pt-12.wav",
+     "text": "Alguns cruzeiros mostram Berlim, Alemanha, nos panfletos. Como você pode ver no mapa acima, Berlim não fica perto do mar, e uma visita à cidade não está incluída no preço do cruzeiro.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10250542229422804450.wav)",
+     "heard": "Alguns cruzeiros mostram Berlim, Alemanha, nos panfletos. Como você pode ver no mapa acima, Berlim não fica perto do mar, e uma visita à cidade não está incluída no preço do cruzeiro.",
+     "detected_language": "",
+     "audio_s": 15.12,
+     "warm_s": 0.6825043729913887
+    },
+    {
+     "audio": "pt-13.wav",
+     "text": "A cidade de Bisqueque era descrita como se estivesse afundando num estado de \"anarquia\", de acordo com um observador, já que mutirões de pessoas andavam pelas ruas e saqueavam as lojas de bens de consumo.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10330760965710671860.wav)",
+     "heard": "A cidade de Biskek era descrita como se estivesse afundando num estado de hierarquia, de acordo com um observador, já que multidões de pessoas andavam pelas ruas e saqueavam as lojas de bens de consumo.",
+     "detected_language": "",
+     "audio_s": 16.56,
+     "warm_s": 0.7112738900032127
+    },
+    {
+     "audio": "pt-14.wav",
+     "text": "Concordamos com a declaração do USOC de que os interesses de nossos atletas e clubes, e seus esportes, podem ser melhor servidos ao avançarmos com mudanças significativas dentro de nossa organização, ao invés da descertificação.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10336892012774138351.wav)",
+     "heard": "Concordamos com a declaração do UC de que os interesses de nossos atletas e clubes e seus esportes podem ser melhor servid ao avançarmos com mudanças significativas dentro de nossa organização ao invés da descertificação.",
+     "detected_language": "",
+     "audio_s": 20.1,
+     "warm_s": 0.8823244870000053
+    },
+    {
+     "audio": "pt-15.wav",
+     "text": "O Congresso começou a financiar a iniciativa de obscenidade no ano fiscal de 2005 e especificou que o FBI deve dedicar 10 agentes à pornografia adulta.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10396608688977778715.wav)",
+     "heard": "O Congresso começou a financiar a iniciativa de obscenidade no ano fiscal de 2005 e especificou que o FBI deve dedicar 10 agentes à pornografia adulta.",
+     "detected_language": "",
+     "audio_s": 12.48,
+     "warm_s": 0.5214669720007805
+    },
+    {
+     "audio": "pt-16.wav",
+     "text": "As pessoas não imaginam que paciência e compreensão também são fundamentais para os viajantes que estão voltando para casa.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10447088554932977161.wav)",
+     "heard": "As pessoas não imaginam que paciência e compreensão também são fundamentais para os viajantes que estão voltando para casa.",
+     "detected_language": "",
+     "audio_s": 9.24,
+     "warm_s": 0.4431796479912009
+    },
+    {
+     "audio": "pt-17.wav",
+     "text": "Seu trabalho é de uma qualidade e detalhe tão reconhecidos que ele é um dos raros famosos entre os filatelistas. Alguns se especializam em colecionar somente seu trabalho.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10481332407254391001.wav)",
+     "heard": "Seu trabalho é de uma qualidade e detalhe tão reconhecidos que ele é um dos raros famosos entre os filapilistas. Alguns se especializam em colecionar somente seu trabalho.",
+     "detected_language": "",
+     "audio_s": 13.74,
+     "warm_s": 0.6213047310011461
+    },
+    {
+     "audio": "pt-18.wav",
+     "text": "Cinco minutos depois, um vento começa a soprar, cerca de um minuto depois, o vento está chegando a 70km/h... então vem a chuva, mas tão forte e tão grande que bate em sua pele como uma agulha e cai granizo do céu, pessoas em pânico e gritando e correndo umas sobre as outras.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10505166955967423279.wav)",
+     "heard": "Cinco minutos depois, um vento começa a soprar, cerca de um minuto depois, o vento está chegando a setenta km por hora então vem a chuva mais tão forte e tão grande que bate em sua pele com uma agulha e cai granizo do céu. Pessoal em pânico e gritando e correndo umas sobre as outras.",
+     "detected_language": "",
+     "audio_s": 20.4,
+     "warm_s": 0.8370816740061855
+    },
+    {
+     "audio": "pt-19.wav",
+     "text": "Nos arquipélagos e lagos, você não precisa necessariamente de um iate.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10556936069191551163.wav)",
+     "heard": "Nos arquipélagos e lagos, você não precisa necessariamente de um iate.",
+     "detected_language": "",
+     "audio_s": 6.48,
+     "warm_s": 0.2948631470062537
+    },
+    {
+     "audio": "pt-20.wav",
+     "text": "Era governado pelos franceses \"Vichy\". Eram franceses que fizeram as pazes com os alemães em 1940 e trabalharam com os invasores em vez de combatê-los.",
+     "language": "pt",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (pt_br/test/10559649525180085600.wav)",
+     "heard": "Era governado pelos Franceses Viking eram franceses que fizeram as pazes com os alemães em 1940 e trabalharam com os invasores em vez de combatê-los.",
+     "detected_language": "",
+     "audio_s": 12.84,
+     "warm_s": 0.5481348369939951
+    },
+    {
+     "audio": "en-01.wav",
+     "text": "However, due to the slow communication channels, styles in the west could lag behind by 25 to 30 year.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/1003119935936341070.wav)",
+     "heard": "However, due to the slow communication channels, styles in the west could lag behind by 25 to 30 years.",
+     "detected_language": "",
+     "audio_s": 10.56,
+     "warm_s": 0.5396173629997065
+    },
+    {
+     "audio": "en-02.wav",
+     "text": "All nouns, alongside the word Sie for you, always begin with a capital letter, even in the middle of a sentence.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10052240106321793346.wav)",
+     "heard": "All nouns alongside the word say for you always begin with a capital letter even in the middle of a sentence.",
+     "detected_language": "",
+     "audio_s": 8.76,
+     "warm_s": 0.4430610129929846
+    },
+    {
+     "audio": "en-03.wav",
+     "text": "To the north and within easy reach is the romantic and fascinating town of Sintra and which was made famous to foreigners after a glowing account of its splendours recorded by Lord Byron.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10167324587744183095.wav)",
+     "heard": "To the north, and within easy reach, is the romantic and fascinating town of Sintra, and which was made famous to foreigners after a glowing account of its splendours recorded by Lord Byron.",
+     "detected_language": "",
+     "audio_s": 11.46,
+     "warm_s": 0.5169617950014072
+    },
+    {
+     "audio": "en-04.wav",
+     "text": "The cabbage juice changes color depending on how acidic or basic (alkaline) the chemical is.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10197164397713068203.wav)",
+     "heard": "The cabbage juice changes color depending on how acidic, basic alkaline the chemical is.",
+     "detected_language": "",
+     "audio_s": 5.76,
+     "warm_s": 0.25021005800226703
+    },
+    {
+     "audio": "en-05.wav",
+     "text": "Many people don't think about them as dinosaurs because they have feathers and can fly.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10233995782544396174.wav)",
+     "heard": "Many people don't think about them as dinosaurs because they have feathers and can fly.",
+     "detected_language": "",
+     "audio_s": 4.32,
+     "warm_s": 0.19071160101157147
+    },
+    {
+     "audio": "en-06.wav",
+     "text": "The hospital has followed protocol for infection control, including separating the patient from others to prevent possible infection of others.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10235738076911595987.wav)",
+     "heard": "The hospital has followed protocol for infection control, including separating the patient from others to prevent possible infection of others.",
+     "detected_language": "",
+     "audio_s": 11.42,
+     "warm_s": 0.5813802720076637
+    },
+    {
+     "audio": "en-07.wav",
+     "text": "The Northern Marianas emergency management office said that there were no damages reported in the nation.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10323357556845456822.wav)",
+     "heard": "The Northern Mariana's Emergency Management office said that there were no damages reported in the nation.",
+     "detected_language": "",
+     "audio_s": 10.8,
+     "warm_s": 0.5990498790051788
+    },
+    {
+     "audio": "en-08.wav",
+     "text": "Twentieth century research has shown that there are two pools of genetic variation: hidden and expressed.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10335587906469246566.wav)",
+     "heard": "Twentieth century research has shown that there are two pools of genetic variation hidden and expressed.",
+     "detected_language": "",
+     "audio_s": 6.96,
+     "warm_s": 0.2894121970020933
+    },
+    {
+     "audio": "en-09.wav",
+     "text": "The aspect ratio of this format (dividing by twelve to obtain the simplest whole-number ratio) is therefore said to be 3:2.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10344335557154974057.wav)",
+     "heard": "The aspect ratio of this format, dividing by 12 to obtain the simplest whole number ratio, is therefore said to be 3 to 2.",
+     "detected_language": "",
+     "audio_s": 11.04,
+     "warm_s": 0.4285061850096099
+    },
+    {
+     "audio": "en-10.wav",
+     "text": "As light pollution in their heyday was not the kind of problem it is today, they are usually located in cities or at campuses, easier to reach than those built in modern times.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/1036771894648013441.wav)",
+     "heard": "As light pollution in their heyday was not the kind of problem it is today, they are usually located in cities or at campuses easier to reach than those built in modern times.",
+     "detected_language": "",
+     "audio_s": 9.9,
+     "warm_s": 0.4025719630008098
+    },
+    {
+     "audio": "en-11.wav",
+     "text": "Through the night between 150 and 200 copies were made, now known as \"Dunlap broadsides\".",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/1038214857203833067.wav)",
+     "heard": "For the night, between 150 and 200 copies were made now known as Dunlap broadsides.",
+     "detected_language": "",
+     "audio_s": 4.8,
+     "warm_s": 0.27593392100243364
+    },
+    {
+     "audio": "en-12.wav",
+     "text": "For example, each year students from Bennet School in North Carolina design a website about their trip to the State Capital, each year the website gets remodeled, but old versions are kept online to serve as a scrapbook.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10383288285905292158.wav)",
+     "heard": "For example, each year students from Bennett School in North Carolina design a website about their trip to the state capitol. Each year the website gets remodeled but old versions are kept online to serve as a scrapbook.",
+     "detected_language": "",
+     "audio_s": 11.28,
+     "warm_s": 0.4616738059994532
+    },
+    {
+     "audio": "en-13.wav",
+     "text": "Lion prides act much like packs of wolves or dogs, animals surprisingly similar to lions (but not other big cats) in behavior, and also very deadly to their prey.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10405958125670257178.wav)",
+     "heard": "Lion prides acts much like packs of wolves or dogs, animals surprisingly similar to lions but not other big cats in behavior and also very deadly to their prey.",
+     "detected_language": "",
+     "audio_s": 10.92,
+     "warm_s": 0.5097501870041015
+    },
+    {
+     "audio": "en-14.wav",
+     "text": "The city is also the base to climb the Nyiragongo volcano along with some of the cheapest Mountain Gorilla tracking in Africa.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10411016628242228511.wav)",
+     "heard": "The city is also the base to climb the Naraigango volcano, along with some of the cheapest mountain gorilla trafficking in Africa.",
+     "detected_language": "",
+     "audio_s": 11.28,
+     "warm_s": 0.5018149020033889
+    },
+    {
+     "audio": "en-15.wav",
+     "text": "The Internet combines elements of both mass and interpersonal communication.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/1042003289011443756.wav)",
+     "heard": "The Internet combines elements of both mass and interpersonal communication.",
+     "detected_language": "",
+     "audio_s": 5.72,
+     "warm_s": 0.2266501039994182
+    },
+    {
+     "audio": "en-16.wav",
+     "text": "These theories look at what it is about certain people that make them want the things that they do and what things in their environment will make them do or not do certain things.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/1043394666292127188.wav)",
+     "heard": "These movies look at what it is about certain people that make them want the things that they do and what things in their environment will make them do or not do certain things.",
+     "detected_language": "",
+     "audio_s": 15.56,
+     "warm_s": 0.6162116800114745
+    },
+    {
+     "audio": "en-17.wav",
+     "text": "For example, the most common still image photography format in the world is 35mm, which was the dominant film size at the close of the analog film era.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/1045619486290403122.wav)",
+     "heard": "For example, the most common still image photography format in the world is 35 mm, which was the dominant film size at the close of the analog film era.",
+     "detected_language": "",
+     "audio_s": 13.92,
+     "warm_s": 0.6223219810053706
+    },
+    {
+     "audio": "en-18.wav",
+     "text": "The term safari in popular use refers to overland travel to view the stunning African wildlife, particularly on savanna.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/1046653381869710616.wav)",
+     "heard": "The term safari in popular loose refers to overland travel to view the stunning African wildlife, particularly on savanna.",
+     "detected_language": "",
+     "audio_s": 8.64,
+     "warm_s": 0.3343546739924932
+    },
+    {
+     "audio": "en-19.wav",
+     "text": "But there are a lot of things about birds that still look like a dinosaur.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10471564175308895403.wav)",
+     "heard": "But there are a lot of things about birds that still look like a dinosaur.",
+     "detected_language": "",
+     "audio_s": 5.36,
+     "warm_s": 0.23651853999763262
+    },
+    {
+     "audio": "en-20.wav",
+     "text": "Women: It is recommended that any women travellers say that they are married, regardless of actual marital status.",
+     "language": "en",
+     "voice": "human",
+     "source": "FLEURS (Google), CC-BY-4.0, https://huggingface.co/datasets/google/fleurs (en_us/test/10481451226514948764.wav)",
+     "heard": "Women. Is recommended that any women travelers say that they are married regardless of actual marital status.",
+     "detected_language": "",
+     "audio_s": 10.14,
+     "warm_s": 0.40546475601149723
+    },
+    {
+     "audio": "synthetic-mix-01.wav",
+     "language": "mixed",
+     "voice": "synthetic",
+     "terms": [
+      "deploy",
+      "Kubernetes"
+     ],
+     "text": "Fiz o deploy no Kubernetes, mas o pod ainda está reiniciando.",
+     "source": "Piper, pt_BR faber medium (CC0)",
+     "heard": "Fiz o deploy no Kubernetes, mas o pod ainda está reiniciando.",
+     "detected_language": "",
+     "audio_s": 3.50625,
+     "warm_s": 0.16653025700361468
+    },
+    {
+     "audio": "synthetic-mix-02.wav",
+     "language": "mixed",
+     "voice": "synthetic",
+     "terms": [
+      "pull request",
+      "merge"
+     ],
+     "text": "Abre um pull request com essa correção e espera a revisão antes do merge.",
+     "source": "Piper, pt_BR faber medium (CC0)",
+     "heard": "Abre um pool requixe com essa correção e espera a revisão antes do merge.",
+     "detected_language": "",
+     "audio_s": 3.9474375,
+     "warm_s": 0.23957328899996355
+    },
+    {
+     "audio": "synthetic-mix-03.wav",
+     "language": "mixed",
+     "voice": "synthetic",
+     "terms": [
+      "Solr",
+      "cache"
+     ],
+     "text": "A consulta no Solr está lenta porque o cache foi limpo ontem à noite.",
+     "source": "Piper, pt_BR faber medium (CC0)",
+     "heard": "A consulta não sou está lenta porque o caixa foi limpo ontem à noite.",
+     "detected_language": "",
+     "audio_s": 3.7616875,
+     "warm_s": 0.1602036539989058
+    },
+    {
+     "audio": "synthetic-mix-04.wav",
+     "language": "mixed",
+     "voice": "synthetic",
+     "terms": [
+      "Codex",
+      "review"
+     ],
+     "text": "Pede para o Codex fazer o review do diff e me mostra só os problemas reais.",
+     "source": "Piper, pt_BR faber medium (CC0)",
+     "heard": "Pede para o Codex fazer o review do diff e me mostra só os problemas reais.",
+     "detected_language": "",
+     "audio_s": 4.3073125,
+     "warm_s": 0.1874478870013263
+    },
+    {
+     "audio": "synthetic-mix-05.wav",
+     "language": "mixed",
+     "voice": "synthetic",
+     "terms": [
+      "Hyprland",
+      "DankMaterialShell"
+     ],
+     "text": "No Hyprland, a barra do DankMaterialShell some quando eu troco de monitor.",
+     "source": "Piper, pt_BR faber medium (CC0)",
+     "heard": "No Ipland, a barra do Danco material shell some quando eu troco de monitor.",
+     "detected_language": "",
+     "audio_s": 4.0403125,
+     "warm_s": 0.20418681998853572
+    },
+    {
+     "audio": "synthetic-mix-06.wav",
+     "language": "mixed",
+     "voice": "synthetic",
+     "terms": [
+      "hook",
+      "React"
+     ],
+     "text": "Esse hook do React roda duas vezes, coloca a dependência que falta.",
+     "source": "Piper, pt_BR faber medium (CC0)",
+     "heard": "E Silcto React roda duas vezes. Coloque a dependência que falta.",
+     "detected_language": "",
+     "audio_s": 3.784875,
+     "warm_s": 0.15615234700089786
+    },
+    {
+     "audio": "synthetic-mix-07.wav",
+     "language": "mixed",
+     "voice": "synthetic",
+     "terms": [
+      "Claude Code",
+      "commit"
+     ],
+     "text": "Abri o Claude Code no terminal e pedi um commit com a mensagem em inglês.",
+     "source": "Piper, pt_BR faber medium (CC0)",
+     "heard": "Aria o Clode Code no terminal e pediu um commit com a mensagem em inglês.",
+     "detected_language": "",
+     "audio_s": 4.0286875,
+     "warm_s": 0.16811627100105397
+    },
+    {
+     "audio": "synthetic-mix-08.wav",
+     "language": "mixed",
+     "voice": "synthetic",
+     "terms": [
+      "Docker",
+      "Redis"
+     ],
+     "text": "O Docker subiu, mas o Redis não responde na porta padrão.",
+     "source": "Piper, pt_BR faber medium (CC0)",
+     "heard": "O Docker subiu, mas o Redis não responde na porta padrão.",
+     "detected_language": "",
+     "audio_s": 3.3553125,
+     "warm_s": 0.14252071399823762
+    },
+    {
+     "audio": "synthetic-mix-09.wav",
+     "language": "mixed",
+     "voice": "synthetic",
+     "terms": [
+      "endpoint",
+      "timeout"
+     ],
+     "text": "Esse endpoint dá timeout quando a tabela tem mais de um milhão de linhas.",
+     "source": "Piper, pt_BR faber medium (CC0)",
+     "heard": "Esse endpoint date mute quando a tabela tem mais de um milhão de linhas.",
+     "detected_language": "",
+     "audio_s": 3.7500625,
+     "warm_s": 0.1624068340024678
+    },
+    {
+     "audio": "synthetic-mix-10.wav",
+     "language": "mixed",
+     "voice": "synthetic",
+     "terms": [
+      "feature flag",
+      "rollback"
+     ],
+     "text": "Desliga a feature flag primeiro, e se o erro continuar a gente faz o rollback.",
+     "source": "Piper, pt_BR faber medium (CC0)",
+     "heard": "Desliga a Fiatura e Fly primeiro, e, se o erro continuar, a gente faz o rollback.",
+     "detected_language": "",
+     "audio_s": 4.0403125,
+     "warm_s": 0.1818832990102237
+    }
+   ]
+  }
+ ],
+ "not_measured": [
+  "mixed Portuguese and English: no clip with a human voice"
+ ]
+}
