@@ -13,9 +13,10 @@ import signal
 import threading
 import traceback
 
-from . import config, desktop, dictation, prompts, providers
-from .cli import (HISTORY, REPLY, SETTINGS, TRANSLATE, Invocation, build_parser, capture, deliver,
-                  describe, log, notify)
+from . import config, desktop, dictation, prompts, providers, stats
+from .cli import (HISTORY, PASTE_LAST, REPLY, SETTINGS, STATS, TRANSLATE, Invocation, capture, deliver,
+                  describe, log, notify, parse, paste)
+from .flow import DictationFlow
 from .i18n import t
 from .ui.common import APP_ID, Adw, Gio, GLib, idle, install_css  # noqa: F401
 
@@ -25,8 +26,9 @@ class ToolboxApp(Adw.Application):
         super().__init__(application_id=APP_ID,
                          flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
         self.connect("startup", lambda *_: install_css())
-        self.engine: dictation.Engine | None = None
-        self.dictating: dict | None = None
+        self.dictation = DictationFlow(pill=self._dictation_pill, idle=idle, hold=self.hold,
+                                       release=self.release, engine=self._new_engine,
+                                       on_finished=stats.record)
         # Fast path for later calls: `gdbus call ... ActivateAction cmdline`
         # (see cli.forward), no Python/GObject start-up on the caller side.
         action = Gio.SimpleAction.new("cmdline", GLib.VariantType("as"))
@@ -37,7 +39,7 @@ class ToolboxApp(Adw.Application):
 
     def do_command_line(self, command_line: Gio.ApplicationCommandLine) -> int:
         try:
-            args = build_parser().parse_args(command_line.get_arguments()[1:])
+            args = parse(command_line.get_arguments()[1:])
         except SystemExit as exit_:
             return int(exit_.code or 0)
         try:
@@ -52,7 +54,7 @@ class ToolboxApp(Adw.Application):
 
     def _from_args(self, argv: list[str]) -> None:
         try:
-            self._dispatch(build_parser().parse_args(argv))
+            self._dispatch(parse(argv))
         except (SystemExit, config.ConfigError) as err:
             desktop.notify(f"ai-toolbox: {err}", urgency="critical")
         except Exception as err:  # logged, never silent
@@ -77,7 +79,10 @@ class ToolboxApp(Adw.Application):
             return 0
         cfg = config.load()  # fresh on every call: edits apply without a restart
         if args.action == "dictate":
-            self.dictate(cfg, args.then if args.then is not None else cfg.dictation.then, args.cancel)
+            if args.paste_last:
+                self.dictation.paste_last(cfg)
+            else:
+                self.dictation.toggle(cfg, args.then, args.cancel)
             return 0
         if args.action in ("run", "window"):
             cmd = cfg.commands.get(args.command)
@@ -167,15 +172,24 @@ class ToolboxApp(Adw.Application):
             lambda outcome: deliver(outcome.action, outcome.text, inv, cfg, source=REPLY,
                                     name=t("Reply"), original=outcome.input)).present()
 
-    def open_history(self, cfg: config.Config) -> None:
+    def open_history(self, cfg: config.Config, inv: Invocation) -> None:
         from .ui import history as history_window
 
-        def chosen(item) -> None:
-            if item is not None:
-                desktop.copy(item.output)
+        def chosen(picked: history_window.Picked | None) -> None:
+            if picked is None:
+                return
+            if picked.action == "paste":  # it is in the history already
+                paste(picked.entry.output, inv, cfg)
+            else:
+                desktop.copy(picked.entry.output)
                 notify(cfg, "info", t("Copied."), timeout_ms=1500)
 
         history_window.open_window(self, chosen).present()
+
+    def open_stats(self, cfg: config.Config) -> None:
+        from .ui import stats as stats_window
+
+        stats_window.open_window(self, cfg.stats, cfg.commands).present()
 
     def open_palette(self, cfg: config.Config, inv: Invocation) -> None:
         from .ui import palette
@@ -208,111 +222,29 @@ class ToolboxApp(Adw.Application):
             self.open_settings()
         elif choice == REPLY:
             self.open_reply(cfg, inv)
+        elif choice == PASTE_LAST:
+            self.dictation.paste_last(cfg, inv)
         elif choice == HISTORY:
-            self.open_history(cfg)
+            self.open_history(cfg, inv)
+        elif choice == STATS:
+            self.open_stats(cfg)
         else:
             self.run_command(cfg.commands[choice], cfg, inv, force_window=False)
 
     # ── Dictation ──────────────────────────────────────────────────────────
 
-    def dictate(self, cfg: config.Config, then: str, cancel: bool) -> None:
-        """Toggle: the first call starts recording, the next one transcribes."""
-        if self.dictating:
-            self._cancel_dictation() if cancel else self._finish_dictation()
-            return
-        if cancel:
-            return
+    def _dictation_pill(self, *callbacks, **options):
         from .ui.dictation import Pill
 
-        desk = desktop.detect()
-        inv = Invocation("", desk.focused(), desk)
-        try:
-            recorder = dictation.Recorder()
-        except dictation.DictationError as err:
-            notify(cfg, "error", t("Dictation failed: {err}", err=err))
-            return
-        pill = Pill(self, self._finish_dictation, self._cancel_dictation,
-                    has_keyboard=not (inv.target and inv.target.is_layer))
-        self.dictating = {"recorder": recorder, "pill": pill, "inv": inv, "cfg": cfg,
-                          "then": then, "busy": False}
-        self.hold()
-        pill.present()
-        engine = self._engine(cfg, on_status=lambda _state: None)
-        threading.Thread(target=engine.warm_up, daemon=True).start()
+        return Pill(self, *callbacks, **options)
 
-    def _end_dictation(self) -> None:
-        session, self.dictating = self.dictating, None
-        if session:
-            session["pill"].close()
-            self.release()
+    def _new_engine(self, settings: config.Dictation) -> dictation.Engine:
+        def unload() -> bool:
+            self.dictation.unload_if_idle()
+            return True
 
-    def _cancel_dictation(self) -> None:
-        if self.dictating and not self.dictating["busy"]:
-            self.dictating["recorder"].cancel()
-            self._end_dictation()
-
-    def _engine(self, cfg: config.Config, on_status) -> dictation.Engine:
-        if self.engine is None:
-            self.engine = dictation.Engine(cfg.dictation)
-            GLib.timeout_add_seconds(60, self._unload_idle_engine)
-        self.engine.settings = cfg.dictation
-        self.engine.on_status = on_status
-        self.engine.on_fallback = idle(lambda reason: self._on_cpu(cfg, reason))
-        return self.engine
-
-    def _unload_idle_engine(self) -> bool:
-        if not self.dictating:  # a long recording still needs the model
-            self.engine.unload_if_idle()
-        return True
-
-    @staticmethod
-    def _on_cpu(cfg: config.Config, reason: str) -> None:
-        log(f"dictation on the CPU: {reason}")
-        notify(cfg, "warn", t("Dictation is on the CPU, slower and less accurate: {reason}", reason=reason))
-
-    def _finish_dictation(self) -> None:
-        session = self.dictating
-        if not session or session["busy"]:
-            return
-        session["busy"] = True
-        cfg, pill = session["cfg"], session["pill"]
-        try:
-            wav = session["recorder"].stop()
-        except dictation.DictationError as err:
-            notify(cfg, "error", t("Dictation failed: {err}", err=err))
-            self._end_dictation()
-            return
-        pill.set_state("transcribing")
-        engine = self._engine(cfg, on_status=idle(pill.set_state))
-        command = cfg.commands.get(session["then"]) if session["then"] else None
-
-        def work() -> None:
-            text, spoken, error = "", "", None
-            try:
-                text = spoken = engine.transcribe(wav)
-                if text and command:
-                    idle(lambda: pill.set_state("thinking", name=command.name))()
-                    text = providers.complete(
-                        command.model, prompts.command_system(cfg.glossary),
-                        prompts.render(command.prompt, text, cfg.context))
-            except (dictation.DictationError, providers.ProviderError) as err:
-                error = str(err)
-            finally:
-                wav.unlink(missing_ok=True)
-            idle(done)(text, spoken, error)
-
-        def done(text: str, spoken: str, error: str | None) -> None:
-            self._end_dictation()
-            if error:
-                notify(cfg, "error", t("Dictation failed: {err}", err=error))
-            elif not text.strip():
-                notify(cfg, "warn", t("Nothing heard."))
-            else:
-                deliver("replace", text.strip(), session["inv"], cfg, source="dictate",
-                        name=command.name if command else t("Dictation"),
-                        original=spoken.strip() if command else "")
-
-        threading.Thread(target=work, daemon=True).start()
+        GLib.timeout_add_seconds(60, unload)
+        return dictation.Engine(settings)
 
     def open_settings(self) -> None:
         for window in self.get_windows():

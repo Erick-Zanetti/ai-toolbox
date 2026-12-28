@@ -35,13 +35,51 @@ reasoning = "low"
 # api_key_env = "MY_API_KEY"   # only for endpoints that need a key
 
 [dictation]
-# Local speech-to-text (Whisper). First use installs it (~1 GB with GPU libs).
-model = "large-v3-turbo"   # NVIDIA GPU
-cpu_model = "small"        # no GPU: tiny, base, small, medium
+# Local speech-to-text. Whisper installs on first use (~1 GB with GPU libs);
+# Parakeet needs no GPU and is installed with `ai-toolbox engine install parakeet`.
+engine = "whisper"         # whisper | parakeet
+model = "large-v3-turbo"   # Whisper on an NVIDIA GPU
+cpu_model = "small"        # Whisper without a GPU: tiny, base, small, medium
 device = "auto"            # auto (GPU when it has room) | cuda | cpu
 language = ""              # "" = detect, or "pt", "en"...
 then = ""                  # e.g. "fix-spelling": run a command on the transcript first
 idle_unload_minutes = 10
+# Names the engine should expect to hear: hints, not replacements.
+hotwords = []              # e.g. ["Hyprland", "DankMaterialShell", "Coucou", "Codex", "Solr", "Kubernetes"]
+hotwords_from_glossary = false   # also use the terms of `glossary`
+
+# Snippets: say exactly this, get exactly that. No command runs on them.
+# [[dictation.snippets]]
+# trigger = "prompt revisar código"
+# text = """
+# Review the change below.
+#
+# - [ ] Does it do what the description says?
+# - [ ] Are the edge cases tested?
+# """
+
+# A command per app: the first enabled rule whose `app` is the window's app_id
+# or class (`*` = any text) decides. `--then` comes before them, `then` after.
+# Commands send the transcript to their provider; "" pastes it as spoken.
+# [[dictation.apps]]
+# app = "Slack"
+# command = "tone-professional"
+#
+# [[dictation.apps]]
+# app = "chrome-web.whatsapp.com*"
+# command = "tone-casual"
+#
+# [[dictation.apps]]
+# app = "thunderbird"
+# command = "improve-writing"
+#
+# [[dictation.apps]]
+# app = "obsidian"
+# command = "fix-spelling"
+#
+# [[dictation.apps]]
+# app = "foot"
+# command = ""
 
 [history]
 # The last results you replaced, pasted or copied: History in the palette,
@@ -49,6 +87,12 @@ idle_unload_minutes = 10
 # (only you can read it) and never sent anywhere.
 enabled = true
 max_entries = 50
+
+[stats]
+# Daily totals of your dictations (words, times, languages), never text. In the
+# palette and `ai-toolbox stats`; kept in ~/.local/state/ai-toolbox/stats.json.
+enabled = true
+typing_wpm = 40            # your typing speed, for the time saved
 
 [translate]
 # "Auto" target: text in one of these goes to the other.

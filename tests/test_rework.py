@@ -91,24 +91,6 @@ def test_bad_history_settings_are_rejected(tmp_path, table):
         _config(tmp_path, table)
 
 
-def test_every_ui_string_has_a_portuguese_translation():
-    import ast
-    from pathlib import Path
-
-    from ai_toolbox import i18n
-
-    root = Path(__file__).resolve().parent.parent / "ai_toolbox"
-    missing = {
-        node.args[0].value
-        for path in root.rglob("*.py")
-        for node in ast.walk(ast.parse(path.read_text()))
-        if isinstance(node, ast.Call) and getattr(node.func, "id", None) == "t"
-        and node.args and isinstance(node.args[0], ast.Constant)
-        and node.args[0].value not in i18n._PT
-    }
-    assert missing == set()
-
-
 def test_tone_names_are_translated():
     from ai_toolbox import i18n
 

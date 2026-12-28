@@ -1,15 +1,20 @@
-"""Settings window: General, Commands, Translate, Context. Changes save on
-their own (debounced) and are validated by loading the config back."""
+"""Settings window: General, Dictation (settings_dictation.py), Commands, Translate, Context.
+Changes save on their own (debounced) and are validated by loading the config back."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
 
-from .. import config, models
+from .. import config, desktop, models
+from ..drafts import Drafts
 from ..i18n import t
 from ..store import Store
 from .choice import ChoiceRow, choice_row
-from .common import Adw, GLib, Gtk, buffer_text, idle, run_window
+from .common import Adw, GLib, Gtk, idle, run_window
+from .rows import combo as _combo
+from .rows import entry as _entry
+from .rows import text_area as _text_area
+from .settings_dictation import DictationPage
 
 SAVE_DEBOUNCE_MS = 600
 NOTIFICATION_LEVELS = ("all", "errors", "off")
@@ -22,49 +27,27 @@ PROVIDER_KINDS = {
 DEFAULT_PROMPT = "Rewrite the text ...\n\n<text>\n{selection}\n</text>\n"
 
 
-def _combo(title: str, labels: list[str], selected: int, on_change: Callable[[int], None],
-           subtitle: str = "") -> Adw.ComboRow:
-    row = Adw.ComboRow(title=title, subtitle=subtitle, model=Gtk.StringList.new(labels))
-    row.set_selected(max(0, selected))
-    row.connect("notify::selected", lambda r, _p: on_change(r.get_selected()))
-    return row
-
-
-def _entry(title: str, text: str, on_change: Callable[[str], None]) -> Adw.EntryRow:
-    row = Adw.EntryRow(title=title, text=text)
-    row.connect("changed", lambda r: on_change(r.get_text()))
-    return row
-
-
-def _text_area(text: str, on_change: Callable[[str], None], height: int = 160) -> Gtk.Widget:
-    view = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, top_margin=10, bottom_margin=10,
-                        left_margin=12, right_margin=12, monospace=True)
-    view.get_buffer().set_text(text)
-    view.get_buffer().connect("changed", lambda *_: on_change(buffer_text(view)))
-    scroller = Gtk.ScrolledWindow(child=view, min_content_height=height,
-                                  hscrollbar_policy=Gtk.PolicyType.NEVER)
-    frame = Gtk.Frame(child=scroller)
-    frame.add_css_class("view")
-    return frame
-
-
 class Settings:
     def __init__(self, app: Adw.Application):
         self.store = Store()
-        self.data = self.store.config()
-        self.commands = self.store.commands()
-        self.pending: set[str] = set()  # "config", "context", "cmd:<id>"
+        self.drafts = Drafts(self.store)
+        self.data, self.commands = self.drafts.data, self.drafts.commands
         self.timer = 0
-        self.context_text = self.store.context()
         self.catalog = models.Catalog(post=lambda fn: idle(fn)())
         self.default_followers: list[Callable[[], None]] = []  # rows on the "Default" provider
 
         self.win = Adw.ApplicationWindow(application=app, title=f"AI Toolbox · {t('Settings')}",
-                                         default_width=760, default_height=720)
+                                         default_width=860, default_height=720)
         self.toasts = Adw.ToastOverlay()
+        self.dictation = DictationPage(
+            self.data, save=lambda: self._changed("config"),
+            commands=lambda: config.resolve(*self.drafts.current()), context=lambda: self.drafts.context,
+            toast=self.toasts.add_toast, open_stats=lambda: self._open_stats(app))
         self.stack = stack = Adw.ViewStack()
         stack.add_titled_with_icon(self._general_page(), "general", t("General"),
                                    "preferences-system-symbolic")
+        stack.add_titled_with_icon(self.dictation.widget, "dictation", t("Dictation"),
+                                   "audio-input-microphone-symbolic")
         stack.add_titled_with_icon(self._commands_page(), "commands", t("Commands"),
                                    "view-list-bullet-symbolic")
         stack.add_titled_with_icon(self._translate_page(), "translate", t("Translate"),
@@ -77,33 +60,55 @@ class Settings:
         toolbar.add_top_bar(header)
         self.toasts.set_child(toolbar)
         self.win.set_content(self.toasts)
-        self.win.connect("close-request", lambda *_: (self._flush(), False)[1])
+        stack.connect("notify::visible-child", lambda *_: self._page_shown())
+        self.win.connect("close-request", lambda *_: self._closing())
+        self.drafts.settle()
+
+    def _page_shown(self) -> None:
+        if self.stack.get_visible_child() is self.dictation.widget:
+            self.dictation.shown()
+
+    def _open_stats(self, app: Adw.Application) -> None:
+        from .stats import open_window
+
+        table = self.data.get("stats", {})
+        try:
+            settings = config.stats_settings(table)
+        except config.ConfigError:
+            settings = config.Stats()
+        open_window(app, settings, config.resolve(self.data, self.commands)).present()
 
     # ── Saving ────────────────────────────────────────────────────────────
 
     def _changed(self, what: str) -> None:
-        self.pending.add(what)
+        self.drafts.changed(what)
         if self.timer:
             GLib.source_remove(self.timer)
         self.timer = GLib.timeout_add(SAVE_DEBOUNCE_MS, self._flush)
 
     def _flush(self) -> bool:
         self.timer = 0
-        pending, self.pending = self.pending, set()
-        for what in pending:
-            if what == "config":
-                self.store.save_config(self.data)
-            elif what == "context":
-                self.store.save_context(self.context_text)
-            elif what.startswith("cmd:"):
-                command_id = what[4:]
-                if command_id in self.commands:
-                    self.store.save_command(command_id, self.commands[command_id])
-        if pending:
-            try:
-                config.load(self.store.dir)
-            except config.ConfigError as err:
-                self.toasts.add_toast(Adw.Toast(title=t("Config error: {err}", err=err), timeout=6))
+        if not self.drafts.pending:
+            return False
+        if reason := self.drafts.save():
+            self._show_error(t("Not saved: {err}", err=reason))
+            return False
+        try:
+            config.load(self.store.dir)
+        except config.ConfigError as err:
+            self._show_error(t("Config error: {err}", err=err))
+        return False
+
+    def _show_error(self, message: str) -> None:
+        self.toasts.add_toast(Adw.Toast(title=message, use_markup=False, timeout=6))
+
+    def _closing(self) -> bool:
+        if self.timer:
+            GLib.source_remove(self.timer)
+            self.timer = 0
+        self.dictation.close()
+        if reason := self.drafts.save():  # nobody would see it in the window
+            desktop.notify(t("Settings not saved: {err}", err=reason), urgency="critical")
         return False
 
     def _set(self, table: dict, key: str, value, what: str = "config") -> None:
@@ -194,7 +199,6 @@ class Settings:
                          lambda v: self._set(self.data, "glossary",
                                              [x.strip() for x in v.split(",") if x.strip()] or None)))
         page.add(words)
-        page.add(self._dictation_group())
 
         accounts = Adw.PreferencesGroup(
             title=t("AI accounts"),
@@ -251,30 +255,6 @@ class Settings:
                                lambda v: self._set(provider, "api_key_env", v)))
         return row
 
-    def _dictation_group(self) -> Adw.PreferencesGroup:
-        spec = self.data.setdefault("dictation", {})
-        group = Adw.PreferencesGroup(
-            title=t("Dictation"),
-            description=t("Local Whisper speech-to-text. The first use downloads the model."))
-        devices = ("auto", "cuda", "cpu")
-        device = spec.get("device", "auto")
-        group.add(_combo(t("Device"), [t("Automatic (GPU when available)"), "NVIDIA GPU", "CPU"],
-                         devices.index(device) if device in devices else 0,
-                         lambda i: self._set(spec, "device", devices[i])))
-        sizes = models.known("dictation")
-        group.add(choice_row(t("GPU model"), spec.get("model", "large-v3-turbo"), sizes,
-                             lambda v: self._set(spec, "model", v)).row)
-        group.add(choice_row(t("CPU model"), spec.get("cpu_model", "small"), sizes,
-                             lambda v: self._set(spec, "cpu_model", v)).row)
-        group.add(_entry(t("Language (empty = detect)"), spec.get("language", ""),
-                         lambda v: self._set(spec, "language", v)))
-        names = [t("Paste as spoken"), *self.commands]
-        then = spec.get("then", "")
-        group.add(_combo(t("After transcribing"), names,
-                         names.index(then) if then in names else 0,
-                         lambda i: self._set(spec, "then", "" if i == 0 else names[i])))
-        return group
-
     def _add_ollama(self) -> None:
         self.data.setdefault("providers", {})["ollama"] = {
             "type": "openai", "base_url": "http://localhost:11434/v1", "model": "llama3.2"}
@@ -324,7 +304,7 @@ class Settings:
 
         def remove(*_) -> None:
             self.commands.pop(command_id, None)
-            self.pending.discard(what)
+            self.drafts.pending.discard(what)
             self.store.delete_command(command_id)
             group.remove(row)
 
@@ -392,10 +372,10 @@ class Settings:
                           "who you are, who you write to, the tone you want."))
 
         def update(text: str) -> None:
-            self.context_text = text
+            self.drafts.context = text
             self._changed("context")
 
-        group.add(_text_area(self.context_text, update, height=360))
+        group.add(_text_area(self.drafts.context, update, height=360))
         page.add(group)
         return page
 

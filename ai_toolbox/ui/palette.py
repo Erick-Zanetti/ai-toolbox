@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from ..cli import HISTORY, REPLY, SETTINGS, TRANSLATE
+from ..cli import HISTORY, PASTE_LAST, REPLY, SETTINGS, STATS, TRANSLATE
 from ..config import Config
 from ..i18n import t
 from .common import Adw, Gtk, hint_bar, icon_tile, on_closed, run_window, shortcut
@@ -53,8 +53,12 @@ def open_window(app: Adw.Application, cfg: Config, selection: str,
                             "preferences-desktop-locale-symbolic"))
         listbox.append(_row(REPLY, t("Reply"), t("Write a reply to the selected message"),
                             "mail-reply-sender-symbolic"))
-        listbox.append(_row(HISTORY, t("History"), t("Recent results, copy one again"),
+        listbox.append(_row(PASTE_LAST, t("Paste the last dictation"),
+                            t("Into the window you came from, without recording"), "edit-paste-symbolic"))
+        listbox.append(_row(HISTORY, t("History"), t("Recent results, copy or paste one again"),
                             "document-open-recent-symbolic"))
+        listbox.append(_row(STATS, t("Dictation statistics"), t("Words, speed and time saved"),
+                            "utilities-system-monitor-symbolic"))
         listbox.append(_row(SETTINGS, t("Settings"), t("Commands, notifications, models"),
                             "preferences-system-symbolic"))
         scroller = Gtk.ScrolledWindow(child=listbox, vexpand=True,

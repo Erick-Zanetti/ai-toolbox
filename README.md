@@ -29,7 +29,12 @@ Select text anywhere, press a shortcut, get it fixed, rewritten or translated.</
 - **Dictation.** Press a shortcut, talk, press it again: local Whisper
   (large-v3-turbo on an NVIDIA GPU, ~0.6 s for a sentence; a small model on
   the CPU otherwise) types the text where you were. `--then fix-spelling`
-  (or any command) cleans it up first. Nothing leaves your machine.
+  (or any command) cleans it up first. Nothing leaves your machine unless a
+  command runs.
+- **Dictation, your way.** Hotwords for names the engine should expect, snippets
+  you call by voice, a command per app, the last dictation pasted again, local
+  statistics, and NVIDIA Parakeet as a second engine that needs no GPU. All
+  optional: see [the dictation guide](docs/dictation.md).
 - **Personal dictionary.** Product names and jargon that no command or
   translation ever changes.
 - **Command palette.** One shortcut lists every command; type to filter, Enter to run.
@@ -85,6 +90,8 @@ one, `copy_fallback = true` sends them a Ctrl+C instead (never to terminals).
 Dictation also needs [uv](https://docs.astral.sh/uv) and PipeWire (`pw-record`):
 the first use creates `~/.local/share/ai-toolbox/stt-venv` with faster-whisper
 (plus the CUDA libraries on NVIDIA, ~1 GB in total) and downloads the model.
+Parakeet is separate and only installed when you ask
+(`ai-toolbox engine install parakeet`, 770 MB).
 
 ## Install
 
@@ -126,6 +133,7 @@ Bind these in your compositor:
 | Super+Alt+Space | `ai-toolbox` (palette) |
 | Super+Alt+D | `ai-toolbox dictate` (again to stop) |
 | Super+Alt+Shift+D | `ai-toolbox dictate --then fix-spelling` |
+| Super+Alt+V | `ai-toolbox dictate --paste-last` |
 
 Hyprland (Lua config):
 
@@ -149,7 +157,11 @@ ai-toolbox translate          translator, prefilled with the selection
                               (--empty: start empty, --context: with context on)
 ai-toolbox reply              write a reply to the selected message
 ai-toolbox dictate            start/stop dictation (--then <command>, --cancel)
-ai-toolbox history            recent results, newest first (--json, --clear)
+                              (--paste-last: paste the last dictation again)
+ai-toolbox history            recent results, newest first (--json, --clear,
+                              --source dictate: only dictations)
+ai-toolbox stats              dictation statistics (--json, --reset)
+ai-toolbox engine             speech engines (install | remove parakeet)
 ai-toolbox settings           settings window
 ai-toolbox list               list commands
 ai-toolbox daemon             stay running so windows open instantly
@@ -159,7 +171,8 @@ ai-toolbox daemon             stay running so windows open instantly
 |---|---|
 | Result | Ctrl+Enter replace · Ctrl+Shift+C copy · Ctrl+L ask for a change · Ctrl+R retry · Ctrl+T next tone · Alt+Down alternatives · Esc close |
 | Reply | Enter (in notes) write, or three suggestions when empty · Ctrl+T next tone · Alt+Down alternatives · Ctrl+Enter copy · Esc close |
-| History | type to search · Enter or double click copy · Esc close |
+| History | type to search · Enter or double click copy · Ctrl+Enter paste · Esc close |
+| Dictation | Enter stop · Tab another command · Esc cancel |
 | Translator | Ctrl+Enter paste into app · Ctrl+Shift+C copy · Ctrl+S swap · Ctrl+I with context · Ctrl+P / Ctrl+Shift+P target / source · Esc clear, then close |
 
 ## Configuration
@@ -168,6 +181,8 @@ ai-toolbox daemon             stay running so windows open instantly
 
 - **General**: notifications (all, errors only, off), copy fallback, history,
   default provider, models, local models (Ollama).
+- **Dictation**: engine, models, language, hotwords, snippets, a command per
+  app, statistics, and a box to try them on made-up text.
 - **Commands**: create, edit and delete commands. Per command, choose **Show a
   window** (review and edit, Ctrl+Enter to replace) or **Replace directly**
   (no window, progress in notifications).
@@ -218,6 +233,10 @@ answer is not a new version of the text (like Explain or Summarize). Without `{s
 uv run --no-project --with pytest python -m pytest     # core tests
 # GTK/D-Bus tests need PyGObject: run with a venv using --system-site-packages
 ```
+
+Comparing the speech engines on your own recordings:
+[`docs/benchmark`](docs/benchmark/README.md). Ideas not built yet:
+[meeting notes](docs/meetings.md).
 
 Adding a UI language: add a table to [`ai_toolbox/i18n.py`](ai_toolbox/i18n.py).
 The daemon logs one line per action to the journal (`journalctl --user -u ai-toolbox`);

@@ -1,28 +1,47 @@
 """History window: your recent results, newest first. Type to filter, Enter
-or a double click copies the result."""
+or a double click copies the result, Ctrl+Enter pastes it."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import dataclass
 
 from .. import history
 from ..i18n import t
 from .common import Adw, Gtk, hint_bar, on_closed, run_window, shortcut
+from .rows import confirm
 
-KEYS = [("↑↓", "navigate"), ("Enter", "copy"), ("Esc", "close")]
+KEYS = [("↑↓", "navigate"), ("Enter", "copy"), ("Ctrl+Enter", "paste"), ("Esc", "close")]
+
+
+@dataclass(frozen=True)
+class Picked:
+    entry: history.Entry
+    action: str  # copy | paste
 
 
 def _row(item: history.Entry) -> Gtk.ListBoxRow:
+    facts = (history.short_time(item), item.name, history.kind_label(item))
     row = Adw.ActionRow(title=history.preview(item.output), use_markup=False,
-                        subtitle=f"{history.short_time(item)}  ·  {item.name}",
+                        subtitle="  ·  ".join(filter(None, facts)),
                         activatable=True, title_lines=1, subtitle_lines=1)
     row.entry = item
     return row
 
 
-def open_window(app: Adw.Application, on_finish: Callable[[history.Entry | None], None]
+def _source_filter() -> tuple[Gtk.Box, Gtk.ToggleButton]:
+    """All results / Dictations, one of them on. Returns the box and the second button."""
+    every = Gtk.ToggleButton(label=t("All results"), active=True)
+    dictations = Gtk.ToggleButton(label=t("Dictations"), group=every)
+    box = Gtk.Box(valign=Gtk.Align.CENTER, css_classes=["linked"])
+    box.append(every)
+    box.append(dictations)
+    return box, dictations
+
+
+def open_window(app: Adw.Application, on_finish: Callable[[Picked | None], None]
                 ) -> Adw.ApplicationWindow:
-    chosen: dict[str, history.Entry | None] = {"entry": None}
+    chosen: dict[str, Picked | None] = {"picked": None}
 
     def build(app: Adw.Application) -> Adw.ApplicationWindow:
         win = Adw.ApplicationWindow(application=app, title=f"AI Toolbox · {t('History')}",
@@ -32,8 +51,9 @@ def open_window(app: Adw.Application, on_finish: Callable[[history.Entry | None]
         clear_btn = Gtk.Button(icon_name="user-trash-symbolic", tooltip_text=t("Clear history"),
                                valign=Gtk.Align.CENTER, css_classes=["flat", "circular"])
         top = Gtk.Box(spacing=8)
-        top.append(search)
-        top.append(clear_btn)
+        source_box, dictations = _source_filter()
+        for widget in (search, source_box, clear_btn):
+            top.append(widget)
 
         listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.BROWSE,
                               activate_on_single_click=False)
@@ -58,7 +78,8 @@ def open_window(app: Adw.Application, on_finish: Callable[[history.Entry | None]
         win.set_content(body)
 
         def matches(row) -> bool:
-            return history.matches(row.entry, search.get_text())
+            source = history.DICTATE if dictations.get_active() else ""
+            return history.matches(row.entry, search.get_text(), source)
 
         def visible_rows() -> list[Gtk.ListBoxRow]:
             rows, row = [], listbox.get_first_child()
@@ -82,36 +103,31 @@ def open_window(app: Adw.Application, on_finish: Callable[[history.Entry | None]
             index = rows.index(current) if current in rows else -1
             listbox.select_row(rows[max(0, min(len(rows) - 1, index + step))])
 
-        def activate(row=None) -> None:
-            row = row or listbox.get_selected_row()
+        def pick(row, action: str) -> None:
             if row is None or not matches(row):
                 return
-            chosen["entry"] = row.entry
+            chosen["picked"] = Picked(row.entry, action)
             win.close()
 
-        def clear_all() -> None:
-            history.clear()
-            listbox.remove_all()
+        def clear_all(yes: bool) -> None:
+            if yes:
+                history.clear()
+                listbox.remove_all()
 
         def confirm_clear(*_) -> None:
-            dialog = Adw.AlertDialog(heading=t("Clear history?"),
-                                     body=t("Every saved result is deleted. This cannot be undone."))
-            dialog.add_response("cancel", t("Cancel"))
-            dialog.add_response("clear", t("Clear"))
-            dialog.set_response_appearance("clear", Adw.ResponseAppearance.DESTRUCTIVE)
-            dialog.set_default_response("cancel")
-            dialog.set_close_response("cancel")
-            dialog.connect("response", lambda _d, response: response == "clear" and clear_all())
-            dialog.present(win)
+            confirm(win, t("Clear history?"), t("Every saved result is deleted. This cannot be undone."),
+                    t("Clear"), clear_all, destructive=True)
 
         listbox.set_filter_func(matches)
         search.connect("search-changed", refilter)
-        search.connect("activate", lambda *_: activate())
+        dictations.connect("toggled", refilter)
+        search.connect("activate", lambda *_: pick(listbox.get_selected_row(), "copy"))
         search.connect("stop-search", lambda *_: win.close())
-        listbox.connect("row-activated", lambda _lb, row: activate(row))
+        listbox.connect("row-activated", lambda _lb, row: pick(row, "copy"))
         clear_btn.connect("clicked", confirm_clear)
         shortcut(win, "Down", lambda: move(1))
         shortcut(win, "Up", lambda: move(-1))
+        shortcut(win, "<Control>Return", lambda: pick(listbox.get_selected_row(), "paste"))
         shortcut(win, "Escape", win.close)
 
         refilter()
@@ -119,11 +135,12 @@ def open_window(app: Adw.Application, on_finish: Callable[[history.Entry | None]
         return win
 
     win = build(app)
-    on_closed(win, lambda: on_finish(chosen["entry"]))
+    on_closed(win, lambda: on_finish(chosen["picked"]))
     return win
 
 
 def show() -> history.Entry | None:
     box: dict = {}
     run_window(lambda app: open_window(app, lambda value: box.setdefault("v", value)))
-    return box.get("v")
+    picked = box.get("v")
+    return picked.entry if picked else None
