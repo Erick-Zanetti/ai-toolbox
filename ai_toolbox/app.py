@@ -237,6 +237,8 @@ class ToolboxApp(Adw.Application):
                           "then": then, "busy": False}
         self.hold()
         pill.present()
+        engine = self._engine(cfg, on_status=lambda _state: None)
+        threading.Thread(target=engine.warm_up, daemon=True).start()
 
     def _end_dictation(self) -> None:
         session, self.dictating = self.dictating, None
@@ -249,12 +251,24 @@ class ToolboxApp(Adw.Application):
             self.dictating["recorder"].cancel()
             self._end_dictation()
 
-    def _engine(self, settings: config.Dictation, on_status) -> dictation.Engine:
-        if self.engine is None or self.engine.settings != settings:
-            self.engine = dictation.Engine(settings)
-            GLib.timeout_add_seconds(60, lambda: (self.engine and self.engine.unload_if_idle(), True)[1])
+    def _engine(self, cfg: config.Config, on_status) -> dictation.Engine:
+        if self.engine is None:
+            self.engine = dictation.Engine(cfg.dictation)
+            GLib.timeout_add_seconds(60, self._unload_idle_engine)
+        self.engine.settings = cfg.dictation
         self.engine.on_status = on_status
+        self.engine.on_fallback = idle(lambda reason: self._on_cpu(cfg, reason))
         return self.engine
+
+    def _unload_idle_engine(self) -> bool:
+        if not self.dictating:  # a long recording still needs the model
+            self.engine.unload_if_idle()
+        return True
+
+    @staticmethod
+    def _on_cpu(cfg: config.Config, reason: str) -> None:
+        log(f"dictation on the CPU: {reason}")
+        notify(cfg, "warn", t("Dictation is on the CPU, slower and less accurate: {reason}", reason=reason))
 
     def _finish_dictation(self) -> None:
         session = self.dictating
@@ -269,7 +283,7 @@ class ToolboxApp(Adw.Application):
             self._end_dictation()
             return
         pill.set_state("transcribing")
-        engine = self._engine(cfg.dictation, idle(lambda state: pill.set_state(state)))
+        engine = self._engine(cfg, on_status=idle(pill.set_state))
         command = cfg.commands.get(session["then"]) if session["then"] else None
 
         def work() -> None:

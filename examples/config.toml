@@ -38,7 +38,7 @@ reasoning = "low"
 # Local speech-to-text (Whisper). First use installs it (~1 GB with GPU libs).
 model = "large-v3-turbo"   # NVIDIA GPU
 cpu_model = "small"        # no GPU: tiny, base, small, medium
-device = "auto"            # auto | cuda | cpu
+device = "auto"            # auto (GPU when it has room) | cuda | cpu
 language = ""              # "" = detect, or "pt", "en"...
 then = ""                  # e.g. "fix-spelling": run a command on the transcript first
 idle_unload_minutes = 10

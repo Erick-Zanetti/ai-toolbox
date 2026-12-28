@@ -41,6 +41,7 @@ _PT = {
     "Applying {name}…": "Aplicando {name}…",
     "Dictation failed: {err}": "Ditado falhou: {err}",
     "Nothing heard.": "Nada foi ouvido.",
+    "Dictation is on the CPU, slower and less accurate: {reason}": "Ditado no processador, mais lento e menos preciso: {reason}",
     "Dictation": "Ditado",
     "Local Whisper speech-to-text. The first use downloads the model.": "Voz para texto local com Whisper. O primeiro uso baixa o modelo.",
     "Device": "Dispositivo",

@@ -35,6 +35,12 @@ All notable changes to this project. Dates are YYYY-MM-DD.
   cache, the OpenAI-compatible server's `/models` (fetched in the background,
   Settings opens at once) and the Whisper sizes. A command's or translation's
   model list follows its provider; "Provider default" leaves the model unset.
+- Dictation loads the speech model as soon as you start talking, and on the GPU
+  uses 8-bit weights: large-v3-turbo takes about 1.2 GB there.
+- Dictation uses the GPU only when 750 MiB stay free beside the model
+  (`device = "auto"`); `device = "cuda"` skips this check.
+- Dictation that falls back from the GPU to the CPU says so in a notification
+  and in the journal.
 - The daemon logs each action (name and command id, never your text) and any
   crash in a flow with its traceback; SIGUSR1 dumps all thread stacks.
 
@@ -42,6 +48,8 @@ All notable changes to this project. Dates are YYYY-MM-DD.
 - Choosing something in the palette (Settings, History, a command) sometimes
   did nothing: windows reported their outcome only when Python's garbage
   collector destroyed them. They now report it the moment they close.
+- Changing the dictation settings no longer leaves the previous speech model
+  loaded, holding its GPU memory until the daemon stops.
 - An app that owns the selection but never sends it no longer freezes the
   daemon: reading the selection and the clipboard gives up after 2 s.
 - Hyprland: results go into a layer surface that holds the keyboard (a chat in
