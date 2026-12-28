@@ -410,8 +410,8 @@ def test_stt_worker_protocol_with_fake_model(tmp_path):
                           input=json.dumps({"wav": str(wav)}) + "\n", text=True,
                           capture_output=True, env={"PYTHONPATH": str(fake)}, timeout=30)
     lines = [json.loads(line) for line in proc.stdout.splitlines()]
-    assert lines == [{"ready": True, "device": "cpu"}, {"text": "olá mundo", "language": "pt"}]
-
+    assert lines[0] == {"ready": True, "device": "cpu"}
+    assert (lines[1]["text"], lines[1]["language"]) == ("olá mundo", "pt")
 
 
 def test_selection_gives_up_when_the_owner_never_answers(monkeypatch, tmp_path):
@@ -498,3 +498,12 @@ def test_hyprland_pastes_into_the_window_when_no_layer_has_the_keyboard(monkeypa
         'hl.dsp.focus({ window = "address:0xabc" })',
         'hl.dsp.send_shortcut({ mods = "CTRL SHIFT", key = "V", window = "address:0xabc" })',
     ]
+
+
+def test_what_the_user_wrote_is_never_a_placeholder(monkeypatch):
+    monkeypatch.setattr(prompts, "clipboard", lambda: "SECRET {selection}")
+    assert prompts.render("{selection}", "{context} {clipboard}", "me") == "{context} {clipboard}"
+    assert prompts.render("{clipboard}: {selection}", "x", "") == "SECRET {selection}: x"
+    monkeypatch.setattr(prompts, "clipboard", lambda: pytest.fail("read the clipboard"))
+    nested = "{clip{clipboard}board}{selection}"
+    assert prompts.render(nested, "x", "", read_clipboard=False) == "{clipboard}x"

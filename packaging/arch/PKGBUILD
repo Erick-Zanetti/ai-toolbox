@@ -13,6 +13,8 @@ optdepends=(
   'claude-code: use your Claude subscription'
   'openai-codex: use your ChatGPT subscription (Codex CLI)'
   'ollama: local models'
+  'uv: dictation, installs the speech engines'
+  'pipewire: dictation, records the microphone (pw-record)'
   'wtype: paste back on wlroots compositors (Sway, niri, river)'
   'ydotool: paste back on KDE, GNOME and others'
 )

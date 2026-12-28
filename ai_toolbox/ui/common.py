@@ -6,7 +6,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402,F401
 
 from ..editing import word_diff  # noqa: E402
 
@@ -156,6 +156,23 @@ def shortcut(widget: Gtk.Widget, accel: str, callback) -> None:
         trigger=Gtk.ShortcutTrigger.parse_string(accel),
         action=Gtk.CallbackAction.new(lambda *_: (callback(), True)[1]),
     ))
+    widget.add_controller(controller)
+
+
+def on_tab(widget: Gtk.Widget, callback) -> None:
+    """`callback(1)` on Tab, `callback(-1)` on Shift+Tab. Not a shortcut: which key Shift+Tab
+    is depends on the layout, and a trigger for one of them can match the other."""
+    others = Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.SUPER_MASK
+
+    def pressed(_controller, key: int, _code: int, state: Gdk.ModifierType) -> bool:
+        if key not in (Gdk.KEY_Tab, Gdk.KEY_ISO_Left_Tab) or state & others:
+            return False
+        back = key == Gdk.KEY_ISO_Left_Tab or state & Gdk.ModifierType.SHIFT_MASK
+        callback(-1 if back else 1)
+        return True
+
+    controller = Gtk.EventControllerKey(name="tab", propagation_phase=Gtk.PropagationPhase.CAPTURE)
+    controller.connect("key-pressed", pressed)
     widget.add_controller(controller)
 
 

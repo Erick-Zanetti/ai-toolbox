@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import json
 import os
+import socket
 import subprocess
 import threading
+import traceback
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterator
@@ -107,7 +109,12 @@ class CliRun:
 
 # ── OpenAI-compatible HTTP ─────────────────────────────────────────────────
 
+_CUT_SHORT = ("length", "content_filter", "error")  # finish reasons of half an answer
+
+
 def _sse_chunks(lines: Iterator[bytes]) -> Iterator[str]:
+    """ProviderError when the answer stops before its end: half a text must not pass for all."""
+    ended = False
     for raw in lines:
         line = raw.decode("utf-8", "replace").strip()
         if not line.startswith("data:"):
@@ -125,6 +132,12 @@ def _sse_chunks(lines: Iterator[bytes]) -> Iterator[str]:
             text = (choice.get("delta") or {}).get("content")
             if text:
                 yield text
+            reason = choice.get("finish_reason")
+            if reason in _CUT_SHORT:
+                raise ProviderError(f"the answer is not whole ({reason})")
+            ended = ended or bool(reason)
+    if not ended:
+        raise ProviderError("the server stopped in the middle of the answer")
 
 
 class HttpRun:
@@ -156,17 +169,20 @@ class HttpRun:
     def chunks(self) -> Iterator[str]:
         try:
             yield from _sse_chunks(self._response)
-        except (OSError, ValueError) as err:
+        except (OSError, ValueError, ProviderError) as err:
             if not self.cancelled:
                 raise ProviderError(f"{self.model.provider}: {err}") from err
         finally:
             self._response.close()
 
     def cancel(self) -> None:
+        """Hang up. Closing the response instead would wait for the thread that reads
+        it, and so for the server; that thread closes it when its reading ends."""
         self.cancelled = True
         try:
-            self._response.close()
-        except OSError:
+            with socket.socket(fileno=os.dup(self._response.fileno())) as connection:
+                connection.shutdown(socket.SHUT_RDWR)
+        except (OSError, ValueError, AttributeError):  # over already, the connection is gone
             pass
 
 
@@ -216,9 +232,11 @@ def stream_in_thread(
                 if handle.cancelled:
                     return
                 on_chunk(chunk)
-        except ProviderError as err:
+        except Exception as err:  # shown, whatever it is: somebody waits for the end
             if not handle.cancelled:
-                on_done(str(err))
+                if not isinstance(err, ProviderError):
+                    traceback.print_exception(err)
+                on_done(str(err) or type(err).__name__)
             return
         if not handle.cancelled:
             on_done(None)

@@ -146,14 +146,16 @@ LANG_MARK = "@lang "
 NOTE_MARK = "@note "
 
 
-def render(template: str, selection: str, context: str) -> str:
-    """Fill a command prompt. Without {selection} the text is appended."""
-    values = {"selection": selection, "context": context, "language": language_name()}
-    if "{clipboard}" in template:
+_PLACEHOLDER = re.compile(r"\{(selection|context|language|clipboard)\}")
+
+
+def render(template: str, selection: str, context: str, read_clipboard: bool = True) -> str:
+    """Fill a command prompt, in one pass: what comes from the user is never read as a
+    placeholder. Without {selection} the text is appended."""
+    values = {"selection": selection, "context": context, "language": language_name(), "clipboard": ""}
+    if read_clipboard and "{clipboard}" in template:
         values["clipboard"] = clipboard()
-    text = template
-    for key, value in values.items():
-        text = text.replace("{" + key + "}", value)
+    text = _PLACEHOLDER.sub(lambda found: values[found[1]], template)
     if "{selection}" not in template:
         text = f"{text}\n\n<text>\n{selection}\n</text>"
     return text
