@@ -27,7 +27,7 @@ Select text anywhere, press a shortcut, get it fixed, rewritten or translated.</
 - **History.** The last 50 results you replaced, pasted or copied, searchable
   from the palette or `ai-toolbox history`. Stays on your machine; can be off.
 - **Dictation.** Press a shortcut, talk, press it again: local Whisper
-  (large-v3-turbo on an NVIDIA GPU, ~0.4 s for a sentence; a small model on
+  (large-v3-turbo on an NVIDIA GPU, ~0.6 s for a sentence; a small model on
   the CPU otherwise) types the text where you were. `--then fix-spelling`
   (or any command) cleans it up first. Nothing leaves your machine.
 - **Personal dictionary.** Product names and jargon that no command or
