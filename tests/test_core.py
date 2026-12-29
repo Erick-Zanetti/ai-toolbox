@@ -55,6 +55,13 @@ def test_command_with_other_provider_uses_that_providers_defaults(tmp_path):
     assert config.load(tmp_path).commands["x"].model == config.Model("codex", "luna", "low")
 
 
+def test_gemini_is_a_provider_type_and_its_text_leaves_the_computer(tmp_path):
+    (tmp_path / "config.toml").write_text(
+        'default_provider = "google"\n[providers.google]\ntype = "gemini"\nmodel = "gemini-helium-low"\n')
+    model = config.load(tmp_path).default
+    assert (model.type, model.model, model.external) == ("gemini", "gemini-helium-low", True)
+
+
 def test_bad_output_is_rejected(tmp_path):
     (tmp_path / "commands").mkdir()
     (tmp_path / "config.toml").write_text('[providers.claude]\nmodel = "haiku"\n')

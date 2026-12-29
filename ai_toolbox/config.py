@@ -22,7 +22,7 @@ EXAMPLES_DIRS = (
 )
 
 OUTPUTS = ("replace", "window")
-KINDS = ("claude", "codex", "openai")
+KINDS = ("claude", "codex", "gemini", "openai")
 NOTIFICATIONS = ("all", "errors", "off")
 ENGINES = ("whisper", "parakeet")
 MAX_HISTORY = 1000
@@ -48,7 +48,7 @@ class Model:
     provider: str
     model: str
     reasoning: str | None = None
-    kind: str = ""  # claude | codex | openai; defaults to the provider name
+    kind: str = ""  # claude | codex | gemini | openai; defaults to the provider name
     base_url: str | None = None  # openai: e.g. http://localhost:11434/v1 (Ollama)
     api_key_env: str | None = None  # openai: env var holding the key, if any
 

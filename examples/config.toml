@@ -3,6 +3,7 @@
 # Providers (the table name is yours; `type` defaults to the table name):
 #   claude → Claude Code CLI, using your logged-in Claude subscription
 #   codex  → Codex CLI, using your logged-in ChatGPT subscription
+#   gemini → Antigravity CLI (`agy`), using your logged-in Google account
 #   openai → any OpenAI-compatible endpoint: Ollama, LM Studio, llama.cpp...
 # `model` here is each provider's default; commands can override it.
 
@@ -26,6 +27,11 @@ model = "haiku"
 [providers.codex]
 model = "gpt-5.6-luna"
 reasoning = "low"
+
+# Gemini models. The effort is part of the model name (`agy models` lists them),
+# so `reasoning` has no effect here.
+# [providers.gemini]
+# model = "gemini-helium-low"
 
 # Local models, e.g. Ollama (`ollama pull llama3.2`):
 # [providers.ollama]

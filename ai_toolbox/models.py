@@ -2,7 +2,8 @@
 
 - claude:    the aliases the Claude Code CLI accepts.
 - codex:     the Codex CLI's own model cache (~/.codex/models_cache.json).
-- openai:    GET {base_url}/models on the server (slow: use Catalog off the UI thread).
+- gemini:    `agy models`, which asks Google (slow: use Catalog off the UI thread).
+- openai:    GET {base_url}/models on the server (slow as well).
 - dictation: the faster-whisper model sizes.
 Nothing here raises: an unreadable source just offers no models."""
 
@@ -10,16 +11,20 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import threading
 import urllib.request
 from collections.abc import Callable, Iterable
 from pathlib import Path
+
+from . import providers
 
 CLAUDE_MODELS = ("haiku", "sonnet", "opus")
 WHISPER_MODELS = ("tiny", "base", "small", "medium", "large-v3", "large-v3-turbo")
 REASONING_LEVELS = ("low", "medium", "high", "xhigh")
 CODEX_CACHE = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "models_cache.json"
 FETCH_TIMEOUT = 2.0
+GEMINI_TIMEOUT = 10.0  # it takes about 2 s
 
 
 def options(current: str | None, known: Iterable[str]) -> list[str]:
@@ -69,6 +74,20 @@ def codex_reasoning(model: str, path: Path | None = None) -> list[str]:
     return levels or list(REASONING_LEVELS)
 
 
+# ── gemini ─────────────────────────────────────────────────────────────────
+
+def gemini_models(timeout: float = GEMINI_TIMEOUT) -> list[str]:
+    """Models the Antigravity CLI offers this account. Blocks up to `timeout` seconds."""
+    try:
+        providers.WORKDIR.mkdir(parents=True, exist_ok=True)
+        done = subprocess.run(providers.agy("models"), cwd=providers.WORKDIR, stdin=subprocess.DEVNULL,
+                              capture_output=True, text=True, timeout=timeout, check=True)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return []
+    rows = [line.split("\t") for line in done.stdout.splitlines()]  # slug, label
+    return list(dict.fromkeys(row[0] for row in rows if len(row) == 2 and row[0]))
+
+
 # ── openai-compatible ──────────────────────────────────────────────────────
 
 def openai_models(base_url: str, api_key_env: str | None = None,
@@ -94,7 +113,7 @@ def openai_models(base_url: str, api_key_env: str | None = None,
 # ── by kind ────────────────────────────────────────────────────────────────
 
 def known(kind: str, codex_cache: Path | None = None) -> list[str]:
-    """Models for the kinds that answer at once (everything but openai)."""
+    """Models for the kinds that answer at once (everything but gemini and openai)."""
     if kind == "claude":
         return list(CLAUDE_MODELS)
     if kind == "codex":
@@ -105,28 +124,30 @@ def known(kind: str, codex_cache: Path | None = None) -> list[str]:
 
 
 class Catalog:
-    """Answers "which models does this provider offer?". Server lists are fetched
+    """Answers "which models does this provider offer?". The slow lists are fetched
     once, on a worker thread; `post` runs the answer where the caller wants it
     (GTK: on the main loop)."""
 
     def __init__(self, post: Callable[[Callable[[], None]], None],
-                 fetch: Callable[..., list[str]] = openai_models, codex_cache: Path | None = None):
+                 fetch: Callable[..., list[str]] = openai_models, codex_cache: Path | None = None,
+                 gemini: Callable[[], list[str]] = gemini_models):
         self._post = post
-        self._fetch = fetch
+        self._slow = {"openai": fetch, "gemini": gemini}
         self._codex_cache = codex_cache
-        self._servers: dict[tuple, list[str]] = {}
+        self._found: dict[tuple, list[str]] = {}
         self._waiting: dict[tuple, list[Callable[[list[str]], None]]] = {}
         self._lock = threading.Lock()
 
     def request(self, name: str, provider: dict, answer: Callable[[list[str]], None]) -> None:
         kind = provider.get("type", name)
-        if kind != "openai":
+        if kind not in self._slow:
             answer(known(kind, self._codex_cache))
             return
-        key = (provider.get("base_url", ""), provider.get("api_key_env"))
+        server = (provider.get("base_url", ""), provider.get("api_key_env")) if kind == "openai" else ()
+        key = (kind, *server)
         with self._lock:
-            if key in self._servers:
-                cached = self._servers[key]
+            if key in self._found:
+                cached = self._found[key]
             else:
                 cached = None
                 first = key not in self._waiting
@@ -137,9 +158,10 @@ class Catalog:
             threading.Thread(target=self._load, args=(key,), daemon=True).start()
 
     def _load(self, key: tuple) -> None:
-        found = self._fetch(*key)
+        kind, *server = key
+        found = self._slow[kind](*server)
         with self._lock:
-            self._servers[key] = found
+            self._found[key] = found
             waiting = self._waiting.pop(key, [])
 
         def deliver() -> None:
