@@ -12,6 +12,7 @@ makedepends=('git' 'python-build' 'python-installer' 'python-setuptools' 'python
 optdepends=(
   'claude-code: use your Claude subscription'
   'openai-codex: use your ChatGPT subscription (Codex CLI)'
+  'antigravity-cli: use your Google account (Gemini models)'
   'ollama: local models'
   'uv: dictation, installs the speech engines'
   'pipewire: dictation, records the microphone (pw-record)'

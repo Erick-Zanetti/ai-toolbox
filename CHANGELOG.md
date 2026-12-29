@@ -5,6 +5,9 @@ All notable changes to this project. Dates are YYYY-MM-DD.
 ## Unreleased
 
 ### Added
+- Gemini models with your Google account, through the Antigravity CLI: provider
+  type `gemini`. It runs without tools, and the conversation `agy` saves is
+  deleted after each request, also when it fails or is cancelled.
 - Hotwords: names and jargon the speech engine should expect
   (`hotwords` in `[dictation]`), optionally with the `glossary` terms.
 - Snippets by voice (`[[dictation.snippets]]`): say a phrase, paste a saved text
@@ -56,9 +59,10 @@ All notable changes to this project. Dates are YYYY-MM-DD.
 - Settings: every model field is now a list to pick from (provider default
   models, commands, translation, dictation), and so is Codex's reasoning
   effort. The lists come from the Claude CLI aliases, the Codex CLI's model
-  cache, the OpenAI-compatible server's `/models` (fetched in the background,
-  Settings opens at once) and the Whisper sizes. A command's or translation's
-  model list follows its provider; "Provider default" leaves the model unset.
+  cache, `agy models` and the OpenAI-compatible server's `/models` (both fetched
+  in the background, Settings opens at once) and the Whisper sizes. A command's
+  or translation's model list follows its provider; "Provider default" leaves
+  the model unset.
 - Dictation loads the speech model as soon as you start talking, and on the GPU
   uses 8-bit weights: large-v3-turbo takes about 1.2 GB there.
 - Dictation uses the GPU only when 750 MiB stay free beside the model
@@ -69,6 +73,8 @@ All notable changes to this project. Dates are YYYY-MM-DD.
   crash in a flow with its traceback; SIGUSR1 dumps all thread stacks.
 
 ### Fixed
+- A CLI that leaves before reading the text is reported with its own error
+  instead of "Broken pipe".
 - When the window you dictated into closed meanwhile, the paste could land in
   another one (Sway, niri, and Hyprland's fallback). The text now stays on the
   clipboard.

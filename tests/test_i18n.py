@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from ai_toolbox import i18n
+from ai_toolbox import config, i18n
 
 PACKAGE = Path(i18n.__file__).resolve().parent
 SOURCES = sorted(PACKAGE.rglob("*.py"))
@@ -64,3 +64,11 @@ def test_the_states_of_the_pill_have_a_portuguese_line():
     tree = ast.parse((PACKAGE / "ui" / "dictation.py").read_text())
     states = next(n.value for n in tree.body if isinstance(n, ast.Assign) and n.targets[0].id == "STATES")
     assert [v.value for v in states.values if v.value not in i18n._PT] == []
+
+
+def test_every_provider_kind_has_a_name_and_a_portuguese_line():
+    tree = ast.parse((PACKAGE / "ui" / "settings.py").read_text())
+    kinds = next(ast.literal_eval(n.value) for n in tree.body
+                 if isinstance(n, ast.Assign) and n.targets[0].id == "PROVIDER_KINDS")
+    assert sorted(kinds) == sorted(config.KINDS)
+    assert [name for name in kinds.values() if name not in i18n._PT] == []

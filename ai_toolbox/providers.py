@@ -2,15 +2,21 @@
 
 - claude: Claude Code CLI, using its logged-in subscription.
 - codex:  Codex CLI, using its logged-in ChatGPT subscription.
+- gemini: Antigravity CLI (`agy`), using its logged-in Google account.
 - openai: any OpenAI-compatible endpoint (Ollama, LM Studio, llama.cpp, vLLM...).
 """
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
+import queue
+import re
+import shutil
 import socket
 import subprocess
+import sys
 import threading
 import traceback
 import urllib.error
@@ -18,9 +24,11 @@ import urllib.request
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
+from . import files
 from .config import Model
 
 WORKDIR = Path.home() / ".cache" / "ai-toolbox"
+AGY_DATA = Path.home() / ".gemini" / "antigravity-cli"
 
 
 class ProviderError(Exception):
@@ -70,14 +78,20 @@ def _claude_chunks(lines: Iterator[str]) -> Iterator[str]:
             raise ProviderError(event.get("result") or "Claude returned an error")
 
 
+def _command(model: Model, system: str, user: str) -> tuple[list[str], str]:
+    """The arguments and the stdin of a run."""
+    if model.type == "claude":
+        return _claude_argv(model, system), user
+    message = f"{system}\n\n{user}"  # the others have no system prompt flag: instructions go first
+    if model.type == "gemini":
+        return _agy_argv(model), json.dumps({"event": "user", "message": {"content": message}}) + "\n"
+    return _codex_argv(model), message
+
+
 class CliRun:
     def __init__(self, model: Model, system: str, user: str):
         WORKDIR.mkdir(parents=True, exist_ok=True)
-        if model.type == "claude":
-            argv, stdin = _claude_argv(model, system), user
-        else:
-            # codex exec has no system prompt flag: instructions go first.
-            argv, stdin = _codex_argv(model), f"{system}\n\n{user}"
+        argv, stdin = _command(model, system, user)
         self.model = model
         self.cancelled = False
         try:
@@ -87,8 +101,9 @@ class CliRun:
             )
         except FileNotFoundError as err:
             raise ProviderError(f"'{argv[0]}' is not installed") from err
-        self._proc.stdin.write(stdin)
-        self._proc.stdin.close()
+        with contextlib.suppress(BrokenPipeError):  # it left without reading: chunks() says why
+            with self._proc.stdin as pipe:
+                pipe.write(stdin)
 
     def chunks(self) -> Iterator[str]:
         out = self._proc.stdout
@@ -96,6 +111,9 @@ class CliRun:
             yield from _claude_chunks(out)
         else:
             yield out.read().strip()
+        self._check_end()
+
+    def _check_end(self) -> None:
         code = self._proc.wait()
         if code != 0 and not self.cancelled:
             err = self._proc.stderr.read().strip().splitlines()
@@ -105,6 +123,139 @@ class CliRun:
         self.cancelled = True
         if self._proc.poll() is None:
             self._proc.kill()
+
+
+# ── Antigravity CLI ────────────────────────────────────────────────────────
+
+# An agent of our own: no tools, and a sixth of the tokens the default one spends.
+_AGY_AGENT = "plain-text"
+_AGY_AGENT_FILE = f"""\
+---
+name: {_AGY_AGENT}
+description: Answers with text only.
+tools: []
+subagent: false
+mainAgent: true
+---
+Follow the instructions at the start of the message. Answer with the text they ask for and nothing else.
+"""
+# The text comes from anywhere, so the tools are denied as well.
+_AGY_SETTINGS = {"permissions": {"deny": [
+    "command(*)", "write_file(*)", "read_file(*)", "read_url(*)", "execute_url(*)", "mcp(*)"]}}
+_AGY_ID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+_AGY_ID_WAIT = 60.0  # it takes about 2 s; killed before that, the conversation stays
+_AGY_CLEAN_TIMEOUT = 10.0
+
+
+def agy(*args: str) -> list[str]:
+    """An agy command line. Without a log file of its own each run would leave one more."""
+    return ["agy", "--log-file", str(WORKDIR / "agy.log"), *args]
+
+
+def _agy_argv(model: Model) -> list[str]:
+    # The model name carries the reasoning effort: `reasoning` has no use here.
+    return agy("--model", model.model, "--agent", _AGY_AGENT, "--settings", json.dumps(_AGY_SETTINGS),
+               "--input-format", "stream-json", "--output-format", "stream-json")
+
+
+def _write_agy_agent() -> None:
+    path = WORKDIR / ".agents" / "agents" / f"{_AGY_AGENT}.md"
+    try:
+        if not path.exists() or path.read_bytes() != _AGY_AGENT_FILE.encode():
+            files.write(path, _AGY_AGENT_FILE)
+    except OSError as err:
+        raise ProviderError(f"could not write the agy agent: {err}") from err
+
+
+def _agy_events(lines: Iterator[str]) -> Iterator[dict]:
+    for line in lines:
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(event, dict):
+            yield event
+
+
+def _agy_chunks(events: Iterator[dict]) -> Iterator[str]:
+    """The answer without the blank end agy gives it. Returns whether it is whole."""
+    blank = ""
+    for event in events:
+        if event.get("event") == "step_update":
+            step = event.get("step_update") or {}
+            if step.get("step_type") != "agent_response":
+                continue
+            text = blank + (step.get("text_delta") or "")
+            blank = text[len(text.rstrip()):]
+            if text.strip():
+                yield text.rstrip()
+        elif event.get("event") == "result":
+            result = event.get("result") or {}
+            if result.get("status") != "SUCCESS":
+                reason = str(result.get("error") or "").strip().splitlines()
+                raise ProviderError(reason[0] if reason else "agy returned an error")  # lists come after
+            return True
+    return False
+
+
+def _forget(conversation: str) -> None:
+    """Delete a conversation agy kept. Its own command leaves the text in brain/."""
+    try:
+        subprocess.run(agy("conversations", "clean", "--yes", conversation), cwd=WORKDIR,
+                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                       timeout=_AGY_CLEAN_TIMEOUT)
+    except (OSError, subprocess.SubprocessError):
+        pass  # what is left behind is reported below
+    brain, database = AGY_DATA / "brain" / conversation, AGY_DATA / "conversations" / f"{conversation}.db"
+    shutil.rmtree(brain, ignore_errors=True)
+    if brain.exists() or database.exists():
+        print(f"ai-toolbox: agy still keeps conversation {conversation}", file=sys.stderr, flush=True)
+
+
+class AgyRun(CliRun):
+    """agy keeps every conversation and has no switch for it. So a thread reads each run to
+    its end, whoever stops listening, and deletes what is left. It is not a daemon thread:
+    the app, which may be closing, waits for it."""
+
+    def __init__(self, model: Model, system: str, user: str):
+        _write_agy_agent()
+        self._events: queue.SimpleQueue[dict | None] = queue.SimpleQueue()
+        self._conversation = ""
+        super().__init__(model, system, user)
+        threading.Thread(target=self._read, daemon=False).start()  # the default is the caller's kind
+
+    def _read(self) -> None:
+        try:
+            for event in _agy_events(self._proc.stdout):
+                if event.get("event") == "init":
+                    self._conversation = str(event.get("conversation_id"))
+                    if self.cancelled:
+                        self._proc.kill()
+                self._events.put(event)
+        finally:
+            self._events.put(None)
+            self._proc.wait()
+            if _AGY_ID.fullmatch(self._conversation):
+                _forget(self._conversation)
+
+    def chunks(self) -> Iterator[str]:
+        whole = yield from _agy_chunks(iter(self._events.get, None))
+        if whole or self.cancelled:
+            return  # agy takes a moment to leave
+        self._check_end()
+        raise ProviderError("agy stopped in the middle of the answer")
+
+    def cancel(self) -> None:
+        """agy saves the conversation just before it says its id. Killed in between, it would
+        leave one nobody can name, so until the id is known _read() does the killing."""
+        self.cancelled = True
+        self._events.put(None)
+        if self._conversation:
+            super().cancel()
+        else:
+            late = threading.Timer(_AGY_ID_WAIT, super().cancel)
+            late.daemon = True
+            late.start()
 
 
 # ── OpenAI-compatible HTTP ─────────────────────────────────────────────────
@@ -191,6 +342,8 @@ class HttpRun:
 def start(model: Model, system: str, user: str) -> CliRun | HttpRun:
     if model.type in ("claude", "codex"):
         return CliRun(model, system, user)
+    if model.type == "gemini":
+        return AgyRun(model, system, user)
     if model.type == "openai":
         return HttpRun(model, system, user)
     raise ProviderError(f"unknown provider type '{model.type}'")

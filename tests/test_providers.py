@@ -70,3 +70,14 @@ def test_an_answer_that_ends_is_whole(last):
 def test_an_answer_cut_short_is_an_error(events, reason):
     with pytest.raises(providers.ProviderError, match=reason):
         list(providers._sse_chunks(_sse(*events)))
+
+
+@pytest.mark.parametrize("kind", ["claude", "codex"])
+def test_a_cli_that_leaves_without_reading_the_text_still_says_why(tmp_path, monkeypatch, kind):
+    program = tmp_path / kind
+    program.write_text("#!/bin/sh\necho 'please log in' >&2\nexit 1\n")
+    program.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    monkeypatch.setattr(providers, "WORKDIR", tmp_path / "work")
+    with pytest.raises(providers.ProviderError, match="please log in"):
+        providers.complete(config.Model(kind, "m"), "sys", "long " * 100_000)

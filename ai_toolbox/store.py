@@ -129,8 +129,8 @@ def _breaks(data: dict) -> str:
 
 CONFIG_HEADER = """\
 # ai-toolbox config. Edited by `ai-toolbox settings`; hand edits are fine too.
-# Provider types: claude (Claude Code CLI), codex (Codex CLI),
-# openai (OpenAI-compatible endpoint: Ollama, LM Studio...)."""
+# Provider types: claude (Claude Code CLI), codex (Codex CLI), gemini (Antigravity
+# CLI), openai (OpenAI-compatible endpoint: Ollama, LM Studio...)."""
 
 
 class Store:

@@ -22,6 +22,7 @@ OUTPUT_MODES = ("window", "replace")
 PROVIDER_KINDS = {
     "claude": "Claude Code CLI · Claude subscription",
     "codex": "Codex CLI · ChatGPT subscription",
+    "gemini": "Antigravity CLI · Google account",
     "openai": "OpenAI-compatible server",
 }
 DEFAULT_PROMPT = "Rewrite the text ...\n\n<text>\n{selection}\n</text>\n"
@@ -202,7 +203,7 @@ class Settings:
 
         accounts = Adw.PreferencesGroup(
             title=t("AI accounts"),
-            description=t("claude and codex use your logged-in CLIs; openai is any "
+            description=t("claude, codex and gemini use your logged-in CLIs; openai is any "
                           "OpenAI-compatible server such as Ollama."))
         names = self._providers()
         default = self._default_provider()

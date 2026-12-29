@@ -18,6 +18,7 @@ pkgbase = ai-toolbox-git
 	depends = libnotify
 	optdepends = claude-code: use your Claude subscription
 	optdepends = openai-codex: use your ChatGPT subscription (Codex CLI)
+	optdepends = antigravity-cli: use your Google account (Gemini models)
 	optdepends = ollama: local models
 	optdepends = uv: dictation, installs the speech engines
 	optdepends = pipewire: dictation, records the microphone (pw-record)

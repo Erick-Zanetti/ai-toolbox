@@ -5,9 +5,10 @@ import json
 import threading
 import time
 
+import fake_agy
 import pytest
 
-from ai_toolbox import models
+from ai_toolbox import models, providers
 
 
 def _serve(handler_cls):
@@ -204,3 +205,54 @@ def test_catalog_answers_cli_kinds_at_once(tmp_path):
     catalog.request("claude", {}, answers.append)
     catalog.request("work", {"type": "codex"}, answers.append)
     assert answers == [["haiku", "sonnet", "opus"], ["a"]]
+
+
+@pytest.fixture
+def agy(tmp_path, monkeypatch):
+    fake_agy.install(tmp_path)
+    monkeypatch.setenv("PATH", str(tmp_path / "bin"))
+    monkeypatch.setattr(providers, "WORKDIR", tmp_path / "work")
+    return tmp_path
+
+
+def test_gemini_lists_what_the_antigravity_cli_offers(agy):
+    fake_agy.plan(agy, models="Fetching available models...\ngemini-b-low\tGemini B (Low)\n"
+                              "gemini-a\tGemini A\ngemini-b-low\tGemini B (Low)\n\n")
+    assert models.gemini_models() == ["gemini-b-low", "gemini-a"]
+    assert fake_agy.calls(agy) == [["--log-file", str(agy / "work" / "agy.log"), "models"]]
+
+
+@pytest.mark.parametrize("plan", [{"models": "Error: not signed in\n"}, {"models": "a\tA\n", "code": 1},
+                                  {"models": "a\tA\n", "hang": 30}, {"models": ""}, {"models": "\tA\n"}])
+def test_gemini_gives_nothing_when_the_cli_fails(agy, plan):
+    fake_agy.plan(agy, **plan)
+    started = time.monotonic()
+    assert models.gemini_models(timeout=0.5) == []
+    assert time.monotonic() - started < 3
+
+
+def test_gemini_gives_nothing_without_the_cli(agy, monkeypatch):
+    monkeypatch.setenv("PATH", str(agy))
+    assert models.gemini_models() == []
+
+
+def test_catalog_asks_the_antigravity_cli_once_and_off_the_calling_thread():
+    asked, answers, release = [], [], threading.Event()
+
+    def gemini():
+        asked.append(threading.current_thread())
+        release.wait(2)
+        return ["g1"]
+
+    catalog = models.Catalog(post=lambda fn: fn(), fetch=lambda *_: ["m1"], gemini=gemini)
+    catalog.request("gemini", {"model": "x"}, answers.append)
+    catalog.request("work", {"type": "gemini"}, answers.append)
+    assert answers == []  # both wait for the same question
+    release.set()
+    deadline = time.monotonic() + 2
+    while len(answers) < 2 and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert answers == [["g1"], ["g1"]]
+    assert len(asked) == 1 and asked[0] is not threading.current_thread()
+    catalog.request("gemini", {}, answers.append)  # cached now: answers at once
+    assert answers[-1] == ["g1"] and len(asked) == 1

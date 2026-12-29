@@ -42,9 +42,9 @@ Select text anywhere, press a shortcut, get it fixed, rewritten or translated.</
   detected on the fly. Literal by default; **With context** (Ctrl+I) adapts the
   translation to who you are and who you write to (`context.md`), and tells you
   when it changed something on purpose.
-- **Your own AI accounts.** Uses the Claude and ChatGPT subscriptions you
-  already have through their official CLIs (no API keys), or local models
-  through any OpenAI-compatible endpoint (Ollama, LM Studio, llama.cpp).
+- **Your own AI accounts.** Uses the Claude and ChatGPT subscriptions and the
+  Google account you already have through their official CLIs (no API keys), or
+  local models through any OpenAI-compatible endpoint (Ollama, LM Studio, llama.cpp).
 - **Fits your desktop.** GTK 4 + libadwaita: follows your light/dark mode,
   accent and theme colors. UI in your system language (English, Portuguese).
 
@@ -66,6 +66,8 @@ color and custom GTK color schemes (e.g. matugen/wallust themes).
 - At least one model provider:
   - [`claude`](https://docs.claude.com/en/docs/claude-code) logged in with a Claude subscription
   - [`codex`](https://github.com/openai/codex) logged in with a ChatGPT subscription
+  - [`agy`](https://antigravity.google/product/antigravity-cli) (Antigravity CLI, Gemini models)
+    logged in with a Google account
   - [Ollama](https://ollama.com) or another OpenAI-compatible server
 
 ### Desktop support
@@ -192,9 +194,15 @@ ai-toolbox daemon             stay running so windows open instantly
 
 Models are picked from lists: the Claude Code aliases (haiku, sonnet, opus),
 the models your Codex CLI lists (`~/.codex/models_cache.json`, with each
-model's reasoning efforts), whatever an OpenAI-compatible server reports at
-`/models` (asked in the background, 2 s at most) and the Whisper sizes for
-dictation. A model you typed by hand stays in the list.
+model's reasoning efforts), what `agy models` lists (asked in the background,
+about 2 s; the effort is part of each name), whatever an OpenAI-compatible
+server reports at `/models` (asked in the background, 2 s at most) and the
+Whisper sizes for dictation. A model you typed by hand stays in the list.
+
+Gemini models need a `[providers.gemini]` table in `config.toml`; the example
+config has one to uncomment. `agy` saves every conversation, so each one is
+deleted as soon as its answer ends. With a personal Google account, Google may
+use the text to improve its models ([terms](https://antigravity.google/terms), section 5).
 
 History is `[history]` in `config.toml` (`enabled = true`, `max_entries = 50`).
 Entries are kept in `~/.local/state/ai-toolbox/history.json`, readable only
